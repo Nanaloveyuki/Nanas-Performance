@@ -2,7 +2,7 @@
 
 本批只查 Ancot Library 工坊 `2988801276` 的 `Ancot_PawnUIOverlay_DrawPawnGUIOverlay_Patch`。**定向核对完成，暂不实现。** 类名看似覆盖所有 Pawn，实际目标只进入已部署的殖民地机械体。
 
-当前 1.7 的回退目标 `1.6/Assemblies/AncotLibrary.dll`，MVID `c7a43f47-8b98-482e-b74a-1ffb025dd8f1`，SHA-256 `be99d57ab53e91b52efcbd06e283fc2e935a9dafbfca8086c4b1bb5f093398d1`。真实 `Prefix(Pawn mech, ref bool __result)` 补在 `Verse.MechNameDisplayModeExtension.ShouldDisplayMechName(MechNameDisplayMode, Pawn)`，并不直接挂 `Pawn.DrawGUIOverlay`。
+当前 1.7 的回退目标 `1.6/Assemblies/AncotLibrary.dll`，MVID `c7a43f47-8b98-482e-b74a-1ffb025dd8f1`，SHA-256 `be99d57ab53e91b52efcbd06e283fc2e935a9dafbfca8086c4b1bb5f093398d1`。库启动时经 `Ancot.AncotPatch_AncotLibraryPatchSetUp` 的 `PatchAll` 无可选门槛注册。真实 `Prefix(Pawn mech, ref bool __result)` 补在 `Verse.MechNameDisplayModeExtension.ShouldDisplayMechName(MechNameDisplayMode, Pawn)`，并不直接挂 `Pawn.DrawGUIOverlay`。
 
 原 `UIRoot_Play.UIRootOnGUI → MapInterfaceOnGUI_BeforeMainTabs → ThingOverlaysOnGUI` 只在地图视图的 Repaint 为当前视窗内、未被雾遮且有叠层的角色绘制。进到 `PawnUIOverlay` 仍要已生成、非过场、非人形或动物且为 `IsColonyMech`，才能查是否显示机械体名称。缩放只通过原视窗范围影响候选，本段没有独立 Far／Near 闸。普通人形米莉拉和绮罗不会调用此项。
 

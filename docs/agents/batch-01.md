@@ -79,6 +79,20 @@
 
 原版 `Pawn.Flying` 在下降中仍为真，表中以追踪器状态区分降落和着地。着地时真实飞行健康状态消失，随后绘制器清掉当前飞行动画 Def。这里只记录选择的 Def，没有渲染飞行动画。未测飞行移动、其他模式、读档或帧耗。隔离进程正常退出，未生成存档，正式配置和日志的 SHA-256 不变，临时验证环境已清理。
 
+### MI-01 实际飞行移动与地图绘制
+
+另用 `1.7.5028 rev893` 隔离图形副本新建 `250×250` 地图。加载 Core、Royalty、Biotech、Harmony、HAR、Ancot、Milira、IrisMenus、本 Mod 和观察器，确认 Milira 实际回退 `1.6`，只开 MI-01。目标 getter 只有本 Mod 的前置，`Notify_JobStarted` 原 `Ancot.MiliraRaceHarmonyPatch` 仍在。以同一名已入图的成年 `Milira_Colonist` 在默认总是飞行模式验证。观察器只读取原地图绘制提交的实际翼部材质和矩阵，不直接设置飞行状态或改动画。
+
+| 阶段 | 原生行为与同一角色的实际绘制 |
+| --- | --- |
+| tick 2 地面 | 向东，真实左右翼各有 Front／Behind 地面提交。 |
+| 原生征召后 tick 4 起飞 | 实际提交 `Milira_FlyEast_6` 及飞行变换，tick 53 达到 `Flying`。 |
+| tick 63 发出原 `Goto` | 该任务的 `job.flying` 为真。tick 64–100 在同一任务的 `Flying` 状态下观察到 8 个实际绘制格及多帧 `Milira_FlyEast_*`。tick 105 到达目标并回 `Wait_Combat`。 |
+| tick 105 经原生健康 API 缺右翼 | tick 106 进入 `Landing`，实际提交 South 飞行纹理及下降变换。tick 130 着地，tick 131 实际只画 `LeftWingFront/Behind_south`，当帧没有飞行纹理。 |
+| tick 131 原生 `RestorePart` | tick 132 起飞并提交 South 飞行纹理与变换，tick 181 恢复 `Flying`，观察到至少两种真实飞行材质。 |
+
+这里的飞行帧是 `GenDraw` 真正提交的纹理和变换，例如 tick 4 东向起飞矩阵记录 `m00=2.4757`、`m02=0.3479`、`m20=-0.3479`，不只是记录选中的动画 Def。隔离进程退出 0，地图没有游戏或 Def 错误，退出时引擎报 `Persistent allocation` 告警。不测像素等价、FPS、其它飞行模式或存读档。正式配置和日志 SHA、Steam Vulkan 缓存时间与长度不变，临时副本已清理，无存档。
+
 ## 工坊身份与生效内容
 
 下表路径相对于 `/mnt/e/Apps/Steam/steamapps/workshop/content/294100`。身份和依赖见各包的 `About/About.xml`，载入条件见同目录下的 `LoadFolders.xml`。工坊落盘不能证明当前启用。
@@ -130,7 +144,7 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 复用 RimWorld 1.7 的 `BodyDef.GetPartsWithDef` 索引，它按原顺序取出全部匹配记录、随原生 `ClearCachedData` 清除，无须另造缓存或重载钩子。不缓存 `CanFly` 或缺翼结果，仍按序实时调用 `HediffSet.PartIsMissing`。任一匹配翼缺失时返回假，全部匹配翼存在或没有匹配部位时返回真。空的部位 Def 保留原方法。实际运行时从已加载包判定目标，以 getter、谓词和相关回调的真实签名与补丁状态为准。已审阅的 FMPO 兼容模块改的是光照燃料容器相关路径，旧日志本身不证明飞行 getter 有冲突。默认关闭，重启生效。对照单翼缺失、恢复、无匹配部位、三种飞行模式、饥饿和飞行耗食、存读档。静态工作量是从扫描全身体部位改为查匹配部位，不能当作实测耗时。
 
 - 离线夹具用本机 1.7 原生 DLL 和两个真实工坊 payload 分别装载补丁。两版 `CanFly` 都实际命中索引，预热调用后也命中。对照双翼、分别缺翼、恢复、非翼损伤、无匹配、null 和原生缓存清理后的部位替换，均与原方法一致。覆盖缺程序集、已存在的相关补丁和字段变为非公开时不安装。
-- 独立复核确认热路仍实时查伤势，保留原飞行模式、饥饿及任务动作。复核提出先校验字段公开与声明类型可见，修订后再通过。设置只为当前实际加载的 Milira 建行，不清除其他设置或隐藏时的原值。已核默认模式征召待命和翼部状态的起降，其他加载组合、菜单、飞行画面、移动、存读档与耗时仍待验。MI-01 成功时的启动日志会记录实际 Milira 路径及 MVID。
+- 独立复核确认热路仍实时查伤势，保留原飞行模式、饥饿及任务动作。复核提出先校验字段公开与声明类型可见，修订后再通过。设置只为当前实际加载的 Milira 建行，不清除其他设置或隐藏时的原值。已核默认模式原生起降、实际地图移动和飞行绘制。其他加载组合、菜单、存读档与耗时仍待验。MI-01 成功时的启动日志会记录实际 Milira 路径及 MVID。
 
 另有未飞且有 `CurJob` 时逐 tick 补发 `Notify_JobStarted`。[P17](batch-17.md) 已量普通地面补通知，并用实际属性缓存复现了跳过内层 `CanFly` 会改变后续起飞的情况，不删或按任务缓存。`CompKingCauseHediffAoE` 的 1.7 Def 引用在 XML 注释中，不能当活跃热点。全局一份的 `MiliraGameComponent_OverallControl.GameComponentTick` 主要对低频事件取模，当前不改触发顺序或随机数。
 
