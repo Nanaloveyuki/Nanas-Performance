@@ -21,3 +21,15 @@
 两张游戏窗口截图中，`Nana's Performance` 标题、HAR 分组、两项说明、默认关闭的开关和重启提示均完整，未启用目标没有显示。新图启用原版 Learning helper 时，右上角教学提示遮到 Iris 宿主的搜索栏末端和关闭按钮，未遮本 Mod 的设置内容。只在主菜单通过内部 `Close` 关闭过窗口，未实测玩家点击、滚动、不同缩放、读档后交互或额外目标行的画面。
 
 隔离游戏自行退出 0。正式 `ModsConfig.xml` 和 `Player.log` 的 SHA-256 前后相同，未创建存档，临时克隆、截图和桌面已清理。
+
+## 主菜单控件输入与关闭保存
+
+`1.7.5028 rev893` 的另一份临时图形克隆以 `1440×720` 窗口启动在非活动 Windows 桌面。启用 Core、Harmony、HAR、Ancot、IrisMenus、本 Mod 与观察器。没有预置本项目设置。从主菜单经原版 `Dialog_ModSettings` 路由进入实际 Iris 页面，加载到 HAR 三项及 Ancot 一项。
+
+观察器在 `Waylith.EngineApplication.PrePollEvents` 分帧向同进程的 `InputSystem.QueueMouse*` 发送坐标、按下、释放与滚轮。原版 GUI 派发生成 `Event.current`，Iris 的真实控件接收事件。观察器没有直接写设置字段、调用保存回调或关闭窗口，也没有切换桌面、移动物理鼠标或发送全局输入。
+
+- 点击第一个 HAR 开关后，HA-01 由关变开，其余三项仍关。实际游戏帧显示开关状态改变，当次没有安装 HA-01，也没有提前生成设置文件。
+- 一次滚轮事件将原生滚动位置从 0 改为 116。
+- 点击右上原生关闭钮后窗口退出，Scribe 正常写入唯一的非默认项 `harAddonOffsetLookup=True`。当次仍未安装补丁，重启行为沿用此前的实机验收。
+
+隔离进程正常退出，无存档，正式 `ModsConfig.xml` 和 `Player.log` 的 SHA-256 不变，临时文件已清理。图形运行刷新了 Steam 已有 Vulkan 着色器缓存，未手工更改或恢复该缓存。这次验证主菜单的实际控件事件处理，不涵盖物理鼠标、存档内点击或其它缩放。
