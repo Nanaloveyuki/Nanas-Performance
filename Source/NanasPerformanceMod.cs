@@ -12,6 +12,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool wolfeinPatchUnavailable;
     private bool miliraLoaded;
     private bool miliraPatchUnavailable;
+    private bool kiiroAnimationLoaded;
+    private bool kiiroAnimationPatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -21,7 +23,8 @@ public sealed class NanasPerformanceMod : Mod
             static () => "NanasPerformance_PerformanceOptions".Translate(), static _ => { }, WriteSettings);
         MenuRegistry.RegisterPresentation(this, PerformancePageId,
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
-                wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable)));
+                wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
+                kiiroAnimationLoaded, kiiroAnimationPatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -38,6 +41,11 @@ public sealed class NanasPerformanceMod : Mod
             string.Equals(mod.PackageIdPlayerFacing, MiliraWingLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         miliraLoaded = milira != null;
         miliraPatchUnavailable = miliraLoaded && settings.MiliraWingLookup && !MiliraWingLookup.TryInstall(milira);
+
+        var kiiroAnimation = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, KiiroCycleLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        kiiroAnimationLoaded = kiiroAnimation != null;
+        kiiroAnimationPatchUnavailable = kiiroAnimationLoaded && settings.KiiroCycleLookup && !KiiroCycleLookup.TryInstall(kiiroAnimation);
     }
 }
 
@@ -45,11 +53,13 @@ internal sealed class PerformanceSettings : ModSettings
 {
     internal bool WolfeinCorpseFaceLookup;
     internal bool MiliraWingLookup;
+    internal bool KiiroCycleLookup;
 
     public override void ExposeData()
     {
         Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
+        Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
     }
 }
 

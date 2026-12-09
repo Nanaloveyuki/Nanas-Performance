@@ -17,13 +17,15 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly UiScrollView scroll;
     private readonly OptionRow wolfein;
     private readonly OptionRow milira;
+    private readonly OptionRow kiiroAnimation;
     private readonly Action<Rect> drawContent;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
-        bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable)
+        bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
+        bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded)
+        if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded)
             return;
 
         this.settings = settings;
@@ -35,6 +37,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         if (miliraLoaded)
             milira = new OptionRow(ui, "NanasPerformance_MiliraRace", "NanasPerformance_MiliraWingLookup",
                 "NanasPerformance_MiliraWingLookupDetails", miliraPatchUnavailable);
+        if (kiiroAnimationLoaded)
+            kiiroAnimation = new OptionRow(ui, "NanasPerformance_KiiroEarTailAnimation", "NanasPerformance_KiiroCycleLookup",
+                "NanasPerformance_KiiroCycleLookupDetails", kiiroAnimationPatchUnavailable);
     }
 
     public override void Draw(Rect rect)
@@ -48,7 +53,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
-        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f);
+        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -64,7 +69,12 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             y += wolfein.Height;
         }
         if (milira != null)
+        {
             milira.Draw(x, y, width, ref settings.MiliraWingLookup);
+            y += milira.Height;
+        }
+        if (kiiroAnimation != null)
+            kiiroAnimation.Draw(x, y, width, ref settings.KiiroCycleLookup);
     }
 
     public override void Dispose()
@@ -72,6 +82,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         scroll?.Dispose();
         wolfein?.Dispose();
         milira?.Dispose();
+        kiiroAnimation?.Dispose();
     }
 
     private sealed class OptionRow : IDisposable
