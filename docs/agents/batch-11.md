@@ -6,7 +6,7 @@
 
 **搁置。** 普通 `Alien_Miho` 的 `Comp_MihoHediffAggregator.CompTick` 按角色错峰，每 60 刻先调用 `RefreshSnapshot`，再调用 `CheckCareerAndCleanup`。两次都扫健康列表。随后每条规则的 `HasAnySource` 只通过已有 Def 索引查 `bool[]`，没有再扫健康列表。已有职业时，实际十条规则中九条在严重度门槛处跳过，只剩无职业标记规则的一次查询。
 
-不能用「没有职业」判断来源为空。`Miho_BaseBackstoryChild` 会赋予隐藏的 `Miho_Nojob`，出生背景基底并不赋予它。茶和烟掉入同名 `_High` 路径，穿上 `Miho_Apparel_Under_EltexTalisman` 会挂隐藏标记。儿童职业食品还有真实的 `Miho_PositiveFlower_ChildHuntress` → `_High` → `Miho_Huntress_Start_Hediff` → 职业标记链。玩家健康栏里没显示标记不能用作跳过规则的条件。
+不能用「没有职业」判断来源为空。`Miho_BaseBackstoryChild` 会赋予隐藏的 `Miho_Nojob`，出生背景基底并不赋予它。饮茶或吸烟会附加对应的 `_High` 状态，穿上 `Miho_Apparel_Under_EltexTalisman` 会挂隐藏标记。儿童职业食品还有真实的 `Miho_PositiveFlower_ChildHuntress` → `_High` → `Miho_Huntress_Start_Hediff` → 职业标记链。玩家健康栏里没显示标记不能用作跳过规则的条件。
 
 离线用 1.7 的实际 `HediffSet`、两个回退 DLL 和实装十条规则测判断段。夹具没有执行聚合器的静态全局注册，也没改 DLL。原方法顺序为 `RefreshSnapshot` → `CheckCareerAndCleanup` → 按职业门槛调用 `HasAnySource`。对照仅在整个来源数组为空时省字典查询，不把检查推广到非空路径。各预热 `120,000` 次，再测五组各 `500,000` 次的中位数。没有计入完整 `CompTick`、计时器写入或规则执行。
 
@@ -19,4 +19,4 @@
 
 无职业标记自身有来源位，不命中空数组路径。正常样本每 60 刻的局部收益不到 `0.2 µs`，职业样本未见收益。已知的 `32 B` 仍来自清理列表，与本切片无关。没有实机证据值得为此加开关或改变两次遍历。
 
-若回访，保留清理前的来源快照和每条规则执行时的实时检查。清理先删最后一个无职业标记，再按收集顺序删职业起始标记；原版移除有回调。随后各规则可能新增标记，`IsAnyJobUnlocking` 需要读当时健康状态。临时夹具确认同长度替换健康状态会在下次快照可见，规则把来源改为已有索引也可立即查询，不能用列表长度作缓存失效依据。没有启动游戏或实测跨规则回调。
+若回访，保留清理前的来源快照和每条规则执行时的实时检查。清理先删最后一个无职业标记，再按收集顺序删职业起始标记。原版移除有回调，随后各规则也可能新增标记，`IsAnyJobUnlocking` 需要读当时健康状态。临时夹具确认同长度替换健康状态会在下次快照可见，规则把来源改为已有索引也可立即查询，不能用列表长度作缓存失效依据。没有启动游戏或实测跨规则回调。
