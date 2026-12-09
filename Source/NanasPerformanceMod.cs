@@ -16,6 +16,7 @@ public sealed class NanasPerformanceMod : Mod
     private bool kiiroAnimationPatchUnavailable;
     private bool harLoaded;
     private bool harAddonPatchUnavailable;
+    private bool harAddonVisibilityPatchUnavailable;
     private bool harRacePatchUnavailable;
     private bool facialAnimationLoaded;
     private bool facialFramePatchUnavailable;
@@ -30,7 +31,8 @@ public sealed class NanasPerformanceMod : Mod
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
-                harAddonPatchUnavailable, harRacePatchUnavailable, facialAnimationLoaded, facialFramePatchUnavailable)));
+                harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
+                facialAnimationLoaded, facialFramePatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -57,6 +59,7 @@ public sealed class NanasPerformanceMod : Mod
             string.Equals(mod.PackageIdPlayerFacing, HarAddonOffsetLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         harLoaded = har != null;
         harAddonPatchUnavailable = harLoaded && settings.HarAddonOffsetLookup && !HarAddonOffsetLookup.TryInstall(har);
+        harAddonVisibilityPatchUnavailable = harLoaded && settings.HarAddonVisibilityLookup && !HarAddonVisibilityLookup.TryInstall(har);
         harRacePatchUnavailable = harLoaded && settings.HarRaceLookup && !HarRaceLookup.TryInstall(har);
 
         var facialAnimation = LoadedModManager.RunningModsListForReading.Find(mod =>
@@ -72,6 +75,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool MiliraWingLookup;
     internal bool KiiroCycleLookup;
     internal bool HarAddonOffsetLookup;
+    internal bool HarAddonVisibilityLookup;
     internal bool HarRaceLookup;
     internal bool FacialFrameLookup;
 
@@ -81,6 +85,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
         Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
         Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
+        Scribe_Values.Look(ref HarAddonVisibilityLookup, "harAddonVisibilityLookup", false);
         Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);
         Scribe_Values.Look(ref FacialFrameLookup, "facialFrameLookup", false);
     }

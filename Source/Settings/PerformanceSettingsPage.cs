@@ -19,6 +19,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow milira;
     private readonly OptionRow kiiroAnimation;
     private readonly OptionRow harAddon;
+    private readonly OptionRow harAddonVisibility;
     private readonly OptionRow harRace;
     private readonly OptionRow facialAnimation;
     private readonly Action<Rect> drawContent;
@@ -26,7 +27,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
         bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
-        bool harAddonPatchUnavailable, bool harRacePatchUnavailable, bool facialAnimationLoaded, bool facialFramePatchUnavailable)
+        bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
+        bool facialAnimationLoaded, bool facialFramePatchUnavailable)
     {
         this.ui = ui;
         if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded)
@@ -48,6 +50,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         {
             harAddon = new OptionRow(ui, "NanasPerformance_HumanoidAlienRaces", "NanasPerformance_HarAddonOffsetLookup",
                 "NanasPerformance_HarAddonOffsetLookupDetails", harAddonPatchUnavailable);
+            harAddonVisibility = new OptionRow(ui, null, "NanasPerformance_HarAddonVisibilityLookup",
+                "NanasPerformance_HarAddonVisibilityLookupDetails", harAddonVisibilityPatchUnavailable);
             harRace = new OptionRow(ui, null, "NanasPerformance_HarRaceLookup",
                 "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
         }
@@ -68,7 +72,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
-            + (harAddon?.Measure(width) ?? 0f) + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f);
+            + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
+            + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -98,6 +103,11 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             harAddon.Draw(x, y, width, ref settings.HarAddonOffsetLookup);
             y += harAddon.Height;
         }
+        if (harAddonVisibility != null)
+        {
+            harAddonVisibility.Draw(x, y, width, ref settings.HarAddonVisibilityLookup);
+            y += harAddonVisibility.Height;
+        }
         if (harRace != null)
         {
             harRace.Draw(x, y, width, ref settings.HarRaceLookup);
@@ -114,6 +124,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         milira?.Dispose();
         kiiroAnimation?.Dispose();
         harAddon?.Dispose();
+        harAddonVisibility?.Dispose();
         harRace?.Dispose();
         facialAnimation?.Dispose();
     }

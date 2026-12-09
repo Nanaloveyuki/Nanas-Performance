@@ -14,6 +14,8 @@
   <NanasPerformance_HumanoidAlienRaces>人形外星种族框架（HAR）</NanasPerformance_HumanoidAlienRaces>
   <NanasPerformance_HarAddonOffsetLookup>减轻外观绘制开销</NanasPerformance_HarAddonOffsetLookup>
   <NanasPerformance_HarAddonOffsetLookupDetails>绘制耳朵、尾巴等种族外观部件时，少用一些临时内存。</NanasPerformance_HarAddonOffsetLookupDetails>
+  <NanasPerformance_HarAddonVisibilityLookup>减轻外观显示检查开销</NanasPerformance_HarAddonVisibilityLookup>
+  <NanasPerformance_HarAddonVisibilityLookupDetails>检查耳朵、尾巴等外观部件是否显示时，少用一些临时内存。</NanasPerformance_HarAddonVisibilityLookupDetails>
   <NanasPerformance_HarRaceLookup>减轻种族饮食检查开销</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>角色寻找食物时，检查种族饮食限制会少用一些临时内存。</NanasPerformance_HarRaceLookupDetails>
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>

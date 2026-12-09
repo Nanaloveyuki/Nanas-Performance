@@ -14,6 +14,8 @@
   <NanasPerformance_HumanoidAlienRaces>Humanoid Alien Races</NanasPerformance_HumanoidAlienRaces>
   <NanasPerformance_HarAddonOffsetLookup>Reduce body addon rendering overhead</NanasPerformance_HarAddonOffsetLookup>
   <NanasPerformance_HarAddonOffsetLookupDetails>Uses less temporary memory when drawing ears, tails, and other race-specific features.</NanasPerformance_HarAddonOffsetLookupDetails>
+  <NanasPerformance_HarAddonVisibilityLookup>Reduce body addon visibility check overhead</NanasPerformance_HarAddonVisibilityLookup>
+  <NanasPerformance_HarAddonVisibilityLookupDetails>Uses less temporary memory when checking whether ears, tails, and other race-specific features should be shown.</NanasPerformance_HarAddonVisibilityLookupDetails>
   <NanasPerformance_HarRaceLookup>Reduce racial food check overhead</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>Uses less temporary memory to check racial food restrictions when characters look for food.</NanasPerformance_HarRaceLookupDetails>
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
