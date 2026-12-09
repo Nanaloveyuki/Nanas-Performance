@@ -39,3 +39,11 @@
 另在同版 1.7 隔离进程只加载 Core、Harmony、HAR、IrisMenus、本 Mod 和观察器。临时配置预置 `ancotAddonRegenerationLookup=true`，用于模拟先前已开启。本轮未用菜单写初始配置，也未加载 Ancot 主程序集或 HAR 伴生程序集。
 
 用真实注册的 IrisMenus 项解析入口并构建原生页面，只得到一个 HAR 标题和三个 `UiSwitch`，没有 Ancot 标题、设置行或控件。当前的 Ancot 设置值仍为真，HAR 三项仍为默认关闭，AC-03 未注册。调用实际 `MenuPage.Save` 后，原生 Scribe 重写文件，预置注释被移除，唯一非默认设置仍是 `ancotAddonRegenerationLookup=True`。本轮只验缺依赖时的原生页面构建和真实保存，不渲染、不执行 GUI 输入或重启。隔离进程退出 0，无存档，正式配置和日志 SHA-256 不变，临时副本已清理。
+
+## 新地图游玩中的控件输入
+
+另在同版 `1.7.5028 rev893` 的 `1440×720` 隔离图形克隆，启用 Core、Harmony、HAR、Ancot、IrisMenus、本 Mod 和观察器。实际新建 `250×250` 地图，在 `Playing` 状态经原版 `Dialog_ModSettings` 路由打开 Iris 优化页。仍用非活动桌面及 `PrePollEvents` 的进程内队列，不移动物理鼠标、不发送系统级消息，不直接写设置或保存回调。
+
+原生鼠标按下与释放使 HA-01 从关变开，一次滚轮使滚动位置从 0 到 116。当次没有安装 HA-01，关闭前也没有生成设置文件。Learning helper 在这个游戏帧确实遮住 Iris 右上关闭钮。没有点击被遮的位置，改用队列送出实际 Esc 键事件。Iris 消耗事件并通过正常关闭路径保存，Scribe 写出 `harAddonOffsetLookup=True`，本次仍未安装补丁。没有改变教学浮窗图层或 Iris 宿主。
+
+进程退出 0，正式配置、日志 SHA-256 与既有 Steam Vulkan 缓存时间和长度不变，临时副本和截图已删。Core-only 组合出现一条 Biotech 专属搬运诊断，未见设置错误。本轮没有读写存档，也不是物理键鼠或其它缩放验收。
