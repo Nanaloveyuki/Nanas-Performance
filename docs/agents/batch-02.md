@@ -23,6 +23,14 @@
 
 若常用场景中命中量值得做，只在原攻击和灭火 flag 双假处提前返回 `false`，保留前置对原方法的拦截和其他 owner 的执行规则。具有灭火资格的非暴力殖民者、可攻击者和非 `Kiiro_Race` 均是验证反例。不把附属种族猜进范围。若采用，默认关闭、重启生效。对照等待、切换姿态、起火现场和攻击对象，报告减少的格子检查次数。基线命中太少则搁置。
 
+## KI-02 派系心情的负路径查询
+
+**搁置。** 生效的 `1.6/Defs/FactionDefs/Factions_Kiiro.xml` 挂载三个情境心情 worker。`ThoughtWorker_HostileToKiiroFaction`、`ThoughtWorker_FactionHostilityForever` 和 `ThoughtWorker_FactionFriendly` 都先查 `FirstFactionOfDef(Kiiro_Faction)`，再读剧情、阵营或种族条件。`Friendly` 的生效分支还查一次，不能假定中间逻辑或第三方一定不会改变结果。两个版本的 worker 和 Def 已对照。
+
+本机 1.7 由 `Pawn_NeedsTracker.NeedsTrackerTickInterval` 经 150 tick 的散列调度进入 `Need_Mood.NeedInterval`、`ThoughtHandler.ThoughtInterval` 和 `SituationalThoughtHandler.UpdateAllMoodThoughts`。普通有心情的 Pawn，包括三个年龄段，会尝试这三个情境心情。`FactionManager.FirstFactionOfDef` 已是零分配、按引用扫描当前派系列表，不缓存结果。
+
+在两个 .NET 10 离线进程分别运行实际 Kiiro 1.6 的 `ThoughtWorker_FactionFriendly.CurrentStateInternal` 和只把剧情/种族早退前移的临时副本，不涉及 Harmony 或实际地图。剧情开启、普通 Human、目标派系在末尾的 1／20／80 项列表，中位约 `10.7→7.3 / 18.5→7.2 / 64.3→7.1 ns/次`，均零分配。按 60 个普通 Pawn、60 TPS、20 项列表和 150 tick 间隔估算，三个 worker 共约 72 次/秒，每次差值若按该样片计算，约 `0.8 µs/秒`，不是整局帧耗时。暂不为常规场景加三个补丁，不缓存派系或关系，也不删生效分支的第二次查找。
+
 ## MH-01 无追踪弹消费者时跳过全局弹体查找
 
 **全局查找搁置。** `Monotail.Harmony_m.Patches.PatchProjectileTick.Prefix` 补在 `Verse.Projectile.Tick()`，owner 为 `Amnabi.ExplosionFaction`。它先要求当前目标为未销毁的 Thing，才调用 `ThingCompUtility.TryGetComp<Comp_HomingProjectile>()`。本机 1.7 已有空组件快速返回、少量组件直接判型和现有类型索引。主包 XML 没找到这个组件的声明，但两个名字含 Homing 的定义（`Defs/WeaponDefs/WeaponBuilding.xml`、`Defs/BioDesu/Races_Mechanoids_ExtraHeavyAdvanced.xml`）走另一套 `MihoLib.Projectile_Homing_Explosive`，不可用名称判断消费者。主包的 `MihoOptimization.dll` 已处理部分装备事件与健康状态开销，不重复排期。

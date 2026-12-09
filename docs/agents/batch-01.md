@@ -20,6 +20,14 @@
 
 该 Core-only 组合在地图验证前有五条来自 `WolfeinPrefab.xml` 的 Biotech 相关 Def 引用缺失。本次正例通过，未把整个组合标成无错误。隔离进程自行退出，退出码 0，正式 `ModsConfig.xml` 与 `Player.log` 哈希前后相同，临时克隆与观察器已删除。只验证实际地图上的查询，不是表情渲染、补给站、60 tick 调度、读档或性能验证。
 
+### MI-01 真实新图翼部判定
+
+在 `1.7.5028 rev893` 独立 profile，用 `-Headless -quicktest` 新建 250×250 地图，只加载 Core、Royalty、Biotech、Harmony、HAR、Ancot、Milira、IrisMenus、本 Mod 和临时观察器。游戏 tick 1 确认实际 `Mods/Milira/1.6/Assemblies/Milira.dll`（MVID `64705d78-2ee0-434c-95d0-27029d80072f`）已加载，`get_HasBodyPart` 的前置 owner 是 `Nanaloveyuki.NanasPerformance`。
+
+实际生成入图的 `Milira_Colonist` 有两个不同的 `BodyPartRecord`，左右共用 `Milira_Wing` Def。维持默认总是飞行模式和饱食度 1，通过原版 `AddHediff(MissingBodyPart)` 与 `RestorePart` 测完整、仅缺左、恢复、仅缺右、恢复。`HasBodyPart` 与 `CanFly` 均返回 `true / false / true / false / true`，原生 `PartIsMissing` 的左右状态同步。
+
+隔离游戏自主退出 0，未生成存档，正式配置与日志哈希前后相同，临时克隆清理完毕。只确认实际新图内健康变化到判定的路径。未驱动实际起飞、落地、任务、动画或存读档，也未测实机收益。
+
 ## 工坊身份与生效内容
 
 下表路径相对于 `/mnt/e/Apps/Steam/steamapps/workshop/content/294100`。身份和依赖见各包的 `About/About.xml`，载入条件见同目录下的 `LoadFolders.xml`。工坊落盘不能证明当前启用。
@@ -64,7 +72,7 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## MI-01 复用翅膀部位索引
 
-**本轮实现结束，独立复核与隔离启动通过，地图行为待验。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
+**本轮实现结束，独立复核、隔离启动和新图翼部判定通过。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
 
 复用 RimWorld 1.7 的 `BodyDef.GetPartsWithDef` 索引，它按原顺序取出全部匹配记录、随原生 `ClearCachedData` 清除，无须另造缓存或重载钩子。不缓存 `CanFly` 或缺翼结果，仍按序实时调用 `HediffSet.PartIsMissing`。任一匹配翼缺失时返回假，全部匹配翼存在或没有匹配部位时返回真。空的部位 Def 保留原方法。实际运行时从已加载包判定目标，以 getter、谓词和相关回调的真实签名与补丁状态为准。已审阅的 FMPO 兼容模块改的是光照燃料容器相关路径，旧日志本身不证明飞行 getter 有冲突。默认关闭，重启生效。对照单翼缺失、恢复、无匹配部位、三种飞行模式、饥饿和飞行耗食、存读档。静态工作量是从扫描全身体部位改为查匹配部位，不能当作实测耗时。
 
@@ -83,6 +91,8 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## AC-02 运输器速度扩展的缺失路径
 
-**低优先，先核实无消费者场景。** `AncotPatch_TravellingTransporters_TraveledPctStepPerTick.Postfix` 给运输器读取 `WorldObjectShuttle_Extension`。本机 1.7 主要跟随 `TravellingTransporters.TickInterval(delta)` 而非每 tick。Milira 启用 Odyssey 条件 Def 时，`Mods/Odyssey/Defs/ThingDefs_Buildings/Buildings_Shuttle.xml` 的 `Milira_HarrierFighter` 实际使用三倍倍率。
+**搁置。** 两份工坊 DLL 的 `AncotPatch_TravellingTransporters_TraveledPctStepPerTick.Postfix` 均补到私有 `TravellingTransporters.TraveledPctStepPerTick` getter，查当前世界物体 Def 的 `WorldObjectShuttle_Extension`，命中才乘倍率。1.7 的 `TickInterval(delta)` 每次只读一次。非世界视图通常每 15 tick 更新，世界视图每 tick，`TravellingTransporters` 不覆写该间隔。Milira 启用 Odyssey 时，两版条件 XML 的 `Milira_HarrierFighter` 都由实际发射/运输定义指向该世界物体，依赖三倍倍率。
 
-仅当最终加载的 Def 和功能入口已证实没有消费者时，考虑按原方法、owner 和补丁方法精确撤掉这一处。若集合不闭合或消费者存在，只有能证明 Def 生命周期并测出价值才做按 Def 缓存命中和缺失。若采纳则重启生效，对照无扩展环境的穿梭机和空投，以及 Harrier 进度、倍率和 ETA，不影响其他 Ancot 钩子。
+实际 1.7 原版和两份 Ancot 的离线 Release 夹具直接调用前置目标上的 Postfix，不含原版算距及 Harmony wrapper。无扩展表约 `8 ns/次`，4 项均未匹配约 `13–19 ns/次`，第 5 项匹配约 `18–26 ns/次`，均零分配。只有一个键且不用维护失效的字典对照，反而让无表路径升至约 `12–14 ns/次`。
+
+动态对照中，同一列表同样长度下的替换可以让缺失变成派生扩展命中，也可以换掉首项或直接修改倍率。下一次实际查询会读取这些变化及替换后的世界 Def。启动期扫描和按包名判断都不能证明整局无消费者，不加缓存、不卸补丁、不加设置。
