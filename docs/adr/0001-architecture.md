@@ -1,6 +1,6 @@
 # ADR 0001 · 1.7 工程、补丁与 IrisMenus 设置
 
-这是首期实施方案，尚未落地。本文记录跨批次共用的决定。单个候选的玩法验证、目标签名和具体改法放在对应批次，不写进本 ADR。
+本文记录首期已落地的工程边界和后续补丁共用的决定。单个候选的玩法验证、目标签名和具体改法放在对应批次，不写进本 ADR。
 
 ## 工程边界
 
@@ -11,10 +11,10 @@
 | `About/About.xml`、`LoadFolders.xml` | 1.7 元数据、明确的共享和版本加载路径。优化目标不放进强依赖清单。 |
 | `Common/Languages/{ChineseSimplified,English}/Keyed/` | 设置文案与状态提示，设置键独立于显示文本。 |
 | `Source/NanasPerformance.csproj`、`Source/Settings/` | 一个程序集，一个 `Mod` 入口，设置读写和 Iris 页面。 |
-| `Source/Patches/<Target>/` | 一个文件夹对应一个目标包，按功能显式注册。确有共用代码再抽取。 |
+| `Source/Patches/<Target>/` | 首个补丁引入时再创建。一个文件夹对应一个目标包，按功能显式注册。 |
 | `scripts/deploy.sh`、`artifacts/nanas_performance/` | 单 Mod 的本地构建和部署入口，先暂存完整可加载目录，再独立部署到游戏。 |
 
-MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssemblyPath`。本机 `RimWorldDir`/`RIMWORLD_DIR` 指向 `/mnt/e/Apps/Steam/steamapps/common/RimWorld`。IrisMenus 参考位置是 `../RimworldMods/iris_menus/1.7/Assemblies/IrisMenus.dll`，已安装副本可用 `Mods/IrisMenus/1.7/Assemblies/IrisMenus.dll`。Harmony 参考工坊包 `2009463077/1.7/Assemblies/0Harmony.dll`，本机元数据为 `brrainz.harmony` 3.0.4.0。显式配置优先于本地参考路径。编译产物不是 Git 输入。兄弟仓没有 Iris DLL 时，单独构建或传入已安装 DLL，不提交对方程序集。运行时提供的引用用 `Private=false`，部署不捆绑游戏、Harmony、IrisMenus 或任何工坊 DLL。About 的加载顺序按实际依赖填写。
+MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssemblyPath`。本机 `RimWorldDir`/`RIMWORLD_DIR` 指向 `/mnt/e/Apps/Steam/steamapps/common/RimWorld`。IrisMenus 默认查 `../RimworldMods/iris_menus/1.7/Assemblies/IrisMenus.dll`，没有时查游戏下的 `Mods/IrisMenus/1.7/Assemblies/IrisMenus.dll`。Harmony 默认查同一 Steam 库的 `workshop/content/294100/2009463077/1.7/Assemblies/0Harmony.dll`，本机元数据为 `brrainz.harmony` 3.0.4.0。显式配置优先于默认路径。运行时提供的引用用 `Private=false`，不将游戏、Harmony、IrisMenus 或工坊 DLL 纳入 Git 或部署包。About 的加载顺序按实际依赖填写。
 
 ## 每个补丁如何装载
 
@@ -38,6 +38,6 @@ MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssembl
 
 参考 monorepo 的 `scripts/deploy.sh`、`scripts/python/deploy.py` 和 `scripts/deploy/auto_cutter_interval_fix.json` 单 Mod 清单。不直接调用绑定 monorepo 根的脚本，不引入多 Mod 编排、Carbon、1.6 归档或其他项目专用打包逻辑。
 
-先实现 `bash scripts/deploy.sh --build-only`，生成 `artifacts/nanas_performance/` 完整暂存包并检查 `About/About.xml`、`LoadFolders.xml`、共享语言目录及 `1.7/Assemblies/NanasPerformance.dll`。不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。单独部署操作向操作者显示解析出的目标，只允许游戏 `Mods/` 的该项目专属直接子目录。检查目标包身份，保留已有 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不接触安装目录，实际部署写入前检查游戏已退出，WSL 要检查 Windows 的游戏进程。
+`bash scripts/deploy.sh --build-only` 生成 `artifacts/nanas_performance/` 完整暂存包。包包含 `About/About.xml`、`LoadFolders.xml`、共享语言文件、`LICENSE` 和 `1.7/Assemblies/NanasPerformance.dll`，不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。`--deploy` 才更新游戏 `Mods/nanas_performance/`。脚本检查已有安装包的身份，保留 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不更新安装目录，实际部署写入前检查游戏已退出，WSL 检查 Windows 的游戏进程。
 
-这些路径和命令约定均为待实现接口。第一个工程变更应该能仅启用本 Mod 及硬依赖完成构建和启动，待基础可用再引入第一个优化目标。
+首个工程变更只包含能独立装载的 Mod 主体。设置页当前展示没有可用选项，不创建占位开关或目标补丁。开始添加优化后，再按实际功能扩展设置与加载入口。

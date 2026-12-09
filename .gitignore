@@ -1,0 +1,5 @@
+/artifacts/
+/Source/bin/
+/Source/obj/
+/tmp/
+__pycache__/

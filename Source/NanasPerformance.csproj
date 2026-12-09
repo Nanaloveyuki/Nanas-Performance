@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>NanasPerformance</AssemblyName>
+    <RootNamespace>NanasPerformance</RootNamespace>
+    <Product>Nanas Performance</Product>
+    <RimWorldDir Condition="'$(RimWorldDir)' == '' and '$(RIMWORLD_DIR)' != ''">$(RIMWORLD_DIR)</RimWorldDir>
+    <RimWorldDir Condition="'$(RimWorldDir)' == '' and '$(OS)' == 'Windows_NT'">E:/Apps/Steam/steamapps/common/RimWorld</RimWorldDir>
+    <RimWorldDir Condition="'$(RimWorldDir)' == ''">/mnt/e/Apps/Steam/steamapps/common/RimWorld</RimWorldDir>
+    <IrisMenusAssemblyPath Condition="'$(IrisMenusAssemblyPath)' == '' and Exists('$(MSBuildThisFileDirectory)../../RimworldMods/iris_menus/1.7/Assemblies/IrisMenus.dll')">$(MSBuildThisFileDirectory)../../RimworldMods/iris_menus/1.7/Assemblies/IrisMenus.dll</IrisMenusAssemblyPath>
+    <IrisMenusAssemblyPath Condition="'$(IrisMenusAssemblyPath)' == ''">$(RimWorldDir)/Mods/IrisMenus/1.7/Assemblies/IrisMenus.dll</IrisMenusAssemblyPath>
+    <HarmonyAssemblyPath Condition="'$(HarmonyAssemblyPath)' == ''">$(RimWorldDir)/../../workshop/content/294100/2009463077/1.7/Assemblies/0Harmony.dll</HarmonyAssemblyPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(RimWorldDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(RimWorldDir)/UnityStubs.dll" Private="false" />
+    <Reference Include="IrisMenus" HintPath="$(IrisMenusAssemblyPath)" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyAssemblyPath)" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckModReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(RimWorldDir)/Assembly-CSharp.dll') or !Exists('$(RimWorldDir)/UnityStubs.dll')"
+           Text="Set RimWorldDir to the RimWorld 1.7 game root containing Assembly-CSharp.dll and UnityStubs.dll." />
+    <Error Condition="!Exists('$(IrisMenusAssemblyPath)')"
+           Text="Set IrisMenusAssemblyPath to a built or installed IrisMenus 1.7 DLL." />
+    <Error Condition="!Exists('$(HarmonyAssemblyPath)')"
+           Text="Set HarmonyAssemblyPath to Harmony 3's 1.7/Assemblies/0Harmony.dll." />
+  </Target>
+</Project>

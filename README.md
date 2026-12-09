@@ -2,7 +2,21 @@
 
 面向 RimWorld 的工坊模组性能补丁集。优先减少空转轮询、未启用功能的前置库开销和高频路径里的重复工作。保持原有玩法，涉及可见行为变化的修正另行排期。设置页全部采用 IrisMenus 原生样式和控件。
 
-当前处于实施前规划阶段，仓库尚无可安装的 Mod。首期只在 RimWorld 1.7 上运行和验收，基线为本机 `1.7.5028 rev893`。目标模组没有可用的 1.7 内容时，可以针对它在 1.7 内实际加载且能工作的 1.6 内容做优化。
+当前已搭好 Mod 主体和设置页，尚未接入任何优化补丁。只在 RimWorld 1.7 上运行和验收，开发基线为 `1.7.5028 rev893`。目标模组没有可用的 1.7 内容时，可以针对它在 1.7 内实际加载且能工作的 1.6 内容做优化。
+
+## 本地构建
+
+用 .NET 10 SDK 和 Python 3.9 或更新版本构建。游戏内需先启用 Harmony 和 IrisMenus，再启用 Nanas Performance。
+
+```sh
+bash scripts/deploy.sh --build-only
+```
+
+产物在 `artifacts/nanas_performance/`。脚本优先读 `--rimworld-dir` 指定的游戏目录，也接受 `RimWorldDir` 或 `RIMWORLD_DIR` 环境变量。引用找不到时可用 `--iris-menus-assembly-path` 和 `--harmony-assembly-path` 指向相应的 1.7 DLL。
+
+本地安装用 `bash scripts/deploy.sh --deploy`，需要通过 `--rimworld-dir` 或上述环境变量指定游戏目录。安装目标为游戏的 `Mods/nanas_performance/`，部署前需退出游戏。`--build-only` 不更新游戏安装。
+
+## 项目文档
 
 - [接手入口](docs/agents/handoff.md)记录当前状态、下一张任务和后续批次。
 - [首批工坊调查](docs/agents/batch-01.md)记录可复核证据、候选优化和验证场景。
