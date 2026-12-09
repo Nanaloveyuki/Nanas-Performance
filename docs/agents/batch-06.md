@@ -27,3 +27,5 @@
 ## MihoLib 不在普通角色绘制热路
 
 当前 `MihoLib.dll`（MVID `590f0b05-6824-4a55-ac01-879c740b4be4`）没有普通 Pawn 渲染/姿态类型或对应补丁。`Projectile_Homing` 的位置与角度只由特定在场弹体绘制读取，例如 `Miho_Missile_Proj`、`Miho_MechATMissile_Proj`。`MihoPsycast.GetGizmos` 只给相关技能生成指令，地图特效更新只在该技能的角色已生成并正在施法时发生。`Comp_DoExolosionTick` 也只挂在特定弹体。没有把这些特例当作常驻角色绘制开销，不新增渲染补丁。
+
+以上仅限 `MihoLib.dll`。同包的 `SYS.dll` 确实有普通装备绘制入口，单独见 [P16](batch-16.md)。
