@@ -1,6 +1,6 @@
 # P01 · Wolfein、Milira 与 Ancot 工坊调查
 
-本批仅审三个工坊包。初始证据来自 2026-12-09 本地工坊元数据、Def 和选定 DLL。Wolfein 的 **WF-01** 本轮实现已结束并通过独立复核，未测得实机收益。下一步复核 **MI-01**，暂不为优化 Ancot 关闭公用钩子。
+本批仅审三个工坊包。初始证据来自 2026-12-09 本地工坊元数据、Def 和选定 DLL。Wolfein 的 **WF-01**、Milira 的 **MI-01** 本轮实现均已结束并通过独立复核，未测得实机收益。暂不为优化 Ancot 关闭公用钩子。
 
 ## 工坊身份与生效内容
 
@@ -40,11 +40,14 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 若采纳，单独重启开关，检查墙门、重叠烟雾、扩散途中存读档、角色进出和消散。另一个每 24 tick 枚举 `AllPawnsSpawned` 的点暂留，空间索引替代需先证明按 pawn `Position` 判定、去重和处理顺序。月相和夜间能力本已分别按 30/250 tick 错开，冲击波空闲仅查队列，医者试炼无记录时仅取模，不进首批实施。
 
-## MI-01 缓存翅膀部位索引
+## MI-01 复用翅膀部位索引
 
-**先验已复核。** `CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
+**本轮实现结束，独立复核通过，实机待验。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
 
 复用 RimWorld 1.7 的 `BodyDef.GetPartsWithDef` 索引，它按原顺序取出全部匹配记录、随原生 `ClearCachedData` 清除，无须另造缓存或重载钩子。不缓存 `CanFly` 或缺翼结果，仍按序实时调用 `HediffSet.PartIsMissing`。任一匹配翼缺失时返回假，全部匹配翼存在或没有匹配部位时返回真。空的部位 Def 保留原方法。实际运行时从已加载包判定目标，以 getter、谓词和相关回调的真实签名与补丁状态为准。已审阅的 FMPO 兼容模块改的是光照燃料容器相关路径，旧日志本身不证明飞行 getter 有冲突。默认关闭，重启生效。对照单翼缺失、恢复、无匹配部位、三种飞行模式、饥饿和飞行耗食、存读档。静态工作量是从扫描全身体部位改为查匹配部位，不能当作实测耗时。
+
+- 离线夹具用本机 1.7 原生 DLL 和两个真实工坊 payload 分别装载补丁。两版 `CanFly` 都实际命中索引，预热调用后也命中。对照双翼、分别缺翼、恢复、非翼损伤、无匹配、null 和原生缓存清理后的部位替换，均与原方法一致。覆盖缺程序集、已存在的相关补丁和字段变为非公开时不安装。
+- 独立复核确认热路仍实时查伤势，保留原飞行模式、饥饿及任务动作。复核提出先校验字段公开与声明类型可见，修订后再通过。设置只为当前实际加载的 Milira 建行，不清除其他设置或隐藏时的原值。真实模组加载顺序、菜单、飞行/存读档与耗时仍待实机。MI-01 成功时的启动日志会记录实际 Milira 路径及 MVID。
 
 另有未飞且有 `CurJob` 时逐 tick 补发 `Notify_JobStarted`。暂不删或按 `Job` 粗缓存，因为同一 `Job` 内征召、移动、敌对目标和冷却都可能变化。`CompKingCauseHediffAoE` 的 1.7 Def 引用在 XML 注释中，不能当活跃热点。全局一份的 `MiliraGameComponent_OverallControl.GameComponentTick` 主要对低频事件取模，当前不改触发顺序或随机数。
 
