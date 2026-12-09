@@ -2,7 +2,7 @@
 
 本批只查 Miho Facial Animation，工坊 `2924786335`，包 ID `Talos.Miho.Face.FA`。这个附属没有自己的程序集，重点是 Def 是否让 Facial Animation 在常态地图绘制中额外做工作，不重复 [FA-01 帧融合](batch-10.md)和 [FA-02 想法条件](batch-19.md)。
 
-**常态绘制不加美狐专用补丁。共享 FA-03 有初始化离线证据，下一批准备实施。** 它是 Facial Animation 自身的问题，美狐附属只提供一组实际消费者，不成为强依赖。
+**常态绘制不加美狐专用补丁。共享 FA-03 已实现并通过独立复核。** 实机已确认地图初始化与眼睑绘制请求，任务动画推进仍待核。它是 Facial Animation 自身的问题，美狐附属只提供一组实际消费者，不成为强依赖。
 
 `LoadFolders.xml` 最后一个版本是 `v1.6`，按 1.7 装配规则选 `Common` 和 `1.6`。`1.6/MihoGhoulHead` 仅在 Anomaly 启用时选入。以下按装配规则与实际内容调查，不声称已在玩家配置中加载本包。
 
@@ -34,10 +34,32 @@
 
 每组 3 轮各 120 次。试样也少用了原查询的一些迭代器，上表不是最终 Harmony 产物收益，也不是实机读档、刷角色或帧耗。正式实现应保留原 Job、Def 的枚举次序、字典与随机流，命中沿用原构造器，遇未知输入或已改变这段语义的 owner 应回到原查询。原始缺失参数或异常边界不随性能改动修正。
 
-### 实施交接
+### 实现范围
 
 目标 `FacialAnimation.FAHelper.CreateAnimationDict(Pawn, int, out Dictionary<string, List<FaceAnimation>>)`。真实 IL `0068` 读入 `AllDefs`，`0079` 建立供两段查询共用的原 `Select<FaceAnimationDef, FaceAnimation>`。正式实现可在第一次读取时保留同一原始 Def 集合，同时保留旧 `Select` 作为回退。不要改 `007f–0095` 再次读取数据库并 `Any`，也不要改其后向闭包写入的种族筛选值。
 
 只在 `00fa` 的常态 `Where` 和 `0167` 的任务 `Where` 调入替代查询。常态匹配实际用字面 `ConstantJob`，不要误传外层当前字典 key。任务从原 `jobDef.defName` 取值，种族与初始刻仍读原公共闭包。字典的空字符串 key 早已添加，只走常态循环，没有第三处筛选。保持原每桶 `AddRange`、`Sort`、外层遍历与四个 `foreach` 的异常边界。常态查询的缓存委托分支标签须迁到首个新增参数，注入不跳过这些参数，并核跨注入的短跳长度。
 
-不强引用可选程序集。由实际已加载的 FA 程序集绑定闭合泛型查询和原公开构造器，拒绝支路用同一个 `Rand.Range(int,int)`，确认匹配判断仍是已核纯逻辑。精确的空集合不调用随机。不能确认的集合或外部补丁走原 `Select/Where`，空引用或派生输入保留原构造及筛选行为。关注构造、`Reset`、`IsSame`、随机、原 `List.Contains`、被旁路的 LINQ 和会收到不同枚举类型的 `AddRange` 有无外部 owner。正式注入及绑定尚未验证。首轮先复用四种子对照，再走 1.7 普通美狐与其它种族的实际首次绘制和任务切换。
+不强引用可选程序集。由实际已加载的 FA 程序集绑定泛型查询，复用原有 `Select` 的构造委托，使之仍读取原闭包中的初始刻。拒绝支路用同一个 `Rand.Range(int,int)`，匹配判断仍是已核纯逻辑。精确的空集合不调用随机。不能确认的集合用原 `Select/Where`，空引用或派生输入保留原构造及筛选行为。构造、`Reset`、`IsSame`、随机、原 `List.Contains`、被旁路的 LINQ 和会收到不同枚举类型的 `AddRange` 若已有相关 owner，则保持原方法。
+
+### 正式产物与独立复核
+
+实现提交 `7d0a8f1`。最终暂存 DLL SHA-256 `860275f81589049592cf4a21e7112d5a807fa9d10344e4a51bcd41ab009709da`，只匹配实际 `1.7/Assemblies/FacialAnimation.dll` 的已核 MVID `bac52dbf-6824-413b-9b97-7d898faae3fd`，工坊文件 SHA-256 `cafc8891068c7deb958325f5cd53aa6ab78031d83e151aef34cc496f258d5881`。Release 与暂存零警告、零错误。IrisMenus 在实际载入 Facial Animation 程序集时使用原分组，第三个开关独立默认关、重启生效。
+
+用实际 Harmony 和最终产物确认安装，补丁指令中只有两处查询替换。195 Job、85 Def 的两种族各四种子，对齐每个 bucket、顺序、Def 引用、`startTick` 和最终随机状态。空表、派生 Def、派生 `targetJobs`、空引用以及相应原异常点和已建立的 bucket 也一致。未知非 List 来源另外直接走正式闭合查询，保持原惰性、结果和随机。额外安装真实目标、`Rand.Range` 或 `AllDefs` 的外部补丁时拒绝安装，不留下本 Mod owner。独立复核检查了最终 DLL 的原工厂、指令标签、异常区块和回退路径。
+
+| 样本 | 原版每次初始化 | 最终产物 | 少分配 |
+| --- | --- | --- | --- |
+| `Alien_Miho` | `1,211,248 B` | `246,288 B` | `964,960 B` |
+| `Human` | `1,177,712 B` | `156,048 B` | `1,021,664 B` |
+
+离线各 3 轮 120 次，默认分层编译。中位时间为 `1.18 → 0.84 ms` 和 `1.03 → 0.65 ms`，有首轮波动，不外推到实际读档时间或游戏帧耗。
+
+### 1.7 新图真实初始化与绘制边界
+
+同一最终包在 `1.7.5028 rev893` Windows 独立图形副本运行，只开 FA-03。实际载入 Core、Royalty、Ideology、Biotech、Harmony、HAR、Miho、Facial Animation、Miho Facial Animation、IrisMenus、本 Mod 与临时观察器。Miho 与其表情附属实际选择 1.6 内容，FA 用 1.7 DLL。观察器只读 `CompTick`、`PreDraw` 和 `Draw` 等外围，不给目标方法增加 owner，也不直接调用字典构建或写表情。
+
+- 在新图 `Playing` 状态用原生生成器放入成年美狐和 Human。两名殖民者均在 tick 1 为空字典，tick 2 经原 `CompTick` 初始化 284 个桶。美狐常驻桶 15 条，`Goto` 桶 16 条，含 `blink_Miho` 和 `Goto_Miho`。最终轮的 Human 常驻桶 6 条，`Goto` 桶 7 条，含实际 `blink` 和普通 `Goto`。初始化来自组件刻，不冒称首次 `PreDraw` 触发。
+- 最终轮在真正地图的非肖像 `MasterNodeWorker.PreDraw` 及 `PawnRenderTree.Draw` 中观察到两种族。美狐 2 条、Human 1 条实际眼睑绘制请求带有效 mesh 和材质，初始形态都是 `normal`。这些证明进入实际绘制，不能证明 blink 或走路动画已经推进。发起的原生 `Goto` 被接受，但 720 tick 窗口内未观察到完整的 FA 任务动画进入和退出。观察器未读取该渲染节点的私有控制器，不能据此判定是否为空。没有人为重建节点或直接调用动画补结果。
+
+首轮未启用隔离配置的 `runInBackground`，窗口非焦点时停在启动后，启动器按该子进程句柄结束。之后只改临时 `Prefs.xml`，第二轮确认初始化，但探针错误要求当前 Human 有一个示例 `blinkHuman` 而提前结束。最后一轮只收窄探针断言，核实上面的实际结果。两次补验均退出 0，末轮无游戏或 Def 错误，任务推进未确认来自探针观察超时。正式配置与日志 SHA 和 Steam Vulkan 缓存时间、长度不变，临时副本已清理，无存档。新增 Iris 行的画面与完整任务动画仍待验，未测帧耗。
