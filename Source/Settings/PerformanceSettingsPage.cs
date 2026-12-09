@@ -19,6 +19,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow milira;
     private readonly OptionRow sarielShield;
     private readonly OptionRow kiiroAnimation;
+    private readonly OptionRow kiiroGumJob;
     private readonly OptionRow harAddon;
     private readonly OptionRow harAddonVisibility;
     private readonly OptionRow harRace;
@@ -32,14 +33,15 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
         bool sarielLoaded, bool sarielShieldPatchUnavailable,
-        bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
+        bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool kiiroGumLoaded, bool kiiroGumJobPatchUnavailable, bool harLoaded,
         bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
         bool harConditionalAddonLoaded, bool harConditionalAddonPatchUnavailable,
         bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool facialThoughtMatchPatchUnavailable, bool facialAnimationInitPatchUnavailable,
         bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded && !sarielLoaded && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded && !ancotHarLoaded)
+        if (!wolfeinLoaded && !miliraLoaded && !sarielLoaded && !kiiroAnimationLoaded && !kiiroGumLoaded && !harLoaded
+            && !facialAnimationLoaded && !ancotHarLoaded)
             return;
 
         this.settings = settings;
@@ -57,6 +59,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         if (kiiroAnimationLoaded)
             kiiroAnimation = new OptionRow(ui, "NanasPerformance_KiiroEarTailAnimation", "NanasPerformance_KiiroCycleLookup",
                 "NanasPerformance_KiiroCycleLookupDetails", kiiroAnimationPatchUnavailable);
+        if (kiiroGumLoaded)
+            kiiroGumJob = new OptionRow(ui, "NanasPerformance_KiiroSchizonepetaGum", "NanasPerformance_KiiroGumJobLookup",
+                "NanasPerformance_KiiroGumJobLookupDetails", kiiroGumJobPatchUnavailable);
         if (harLoaded)
         {
             harAddon = new OptionRow(ui, "NanasPerformance_HumanoidAlienRaces", "NanasPerformance_HarAddonOffsetLookup",
@@ -96,6 +101,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f)
             + (sarielShield?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
+            + (kiiroGumJob?.Measure(width) ?? 0f)
             + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
             + (harRace?.Measure(width) ?? 0f) + (harConditionalAddon?.Measure(width) ?? 0f)
             + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
@@ -129,6 +135,11 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         {
             kiiroAnimation.Draw(x, y, width, ref settings.KiiroCycleLookup);
             y += kiiroAnimation.Height;
+        }
+        if (kiiroGumJob != null)
+        {
+            kiiroGumJob.Draw(x, y, width, ref settings.KiiroGumJobLookup);
+            y += kiiroGumJob.Height;
         }
         if (harAddon != null)
         {
@@ -170,6 +181,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         milira?.Dispose();
         sarielShield?.Dispose();
         kiiroAnimation?.Dispose();
+        kiiroGumJob?.Dispose();
         harAddon?.Dispose();
         harAddonVisibility?.Dispose();
         harRace?.Dispose();

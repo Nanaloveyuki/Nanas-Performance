@@ -16,6 +16,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool sarielShieldPatchUnavailable;
     private bool kiiroAnimationLoaded;
     private bool kiiroAnimationPatchUnavailable;
+    private bool kiiroGumLoaded;
+    private bool kiiroGumJobPatchUnavailable;
     private bool harLoaded;
     private bool harAddonPatchUnavailable;
     private bool harAddonVisibilityPatchUnavailable;
@@ -39,7 +41,7 @@ public sealed class NanasPerformanceMod : Mod
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
                 sarielLoaded, sarielShieldPatchUnavailable,
-                kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
+                kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, kiiroGumLoaded, kiiroGumJobPatchUnavailable, harLoaded,
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
                 harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
                 facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable, facialAnimationInitPatchUnavailable,
@@ -70,6 +72,11 @@ public sealed class NanasPerformanceMod : Mod
             string.Equals(mod.PackageIdPlayerFacing, KiiroCycleLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         kiiroAnimationLoaded = kiiroAnimation != null;
         kiiroAnimationPatchUnavailable = kiiroAnimationLoaded && settings.KiiroCycleLookup && !KiiroCycleLookup.TryInstall(kiiroAnimation);
+
+        var kiiroGum = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, KiiroGumJobLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        kiiroGumLoaded = kiiroGum != null && KiiroGumJobLookup.HasPayload(kiiroGum);
+        kiiroGumJobPatchUnavailable = kiiroGumLoaded && settings.KiiroGumJobLookup && !KiiroGumJobLookup.TryInstall(kiiroGum);
 
         var har = LoadedModManager.RunningModsListForReading.Find(mod =>
             string.Equals(mod.PackageIdPlayerFacing, HarAddonOffsetLookup.PackageId, StringComparison.OrdinalIgnoreCase));
@@ -104,6 +111,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool MiliraWingLookup;
     internal bool SarielShieldLookup;
     internal bool KiiroCycleLookup;
+    internal bool KiiroGumJobLookup;
     internal bool HarAddonOffsetLookup;
     internal bool HarAddonVisibilityLookup;
     internal bool HarRaceLookup;
@@ -119,6 +127,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
         Scribe_Values.Look(ref SarielShieldLookup, "sarielShieldLookup", false);
         Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
+        Scribe_Values.Look(ref KiiroGumJobLookup, "kiiroGumJobLookup", false);
         Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
         Scribe_Values.Look(ref HarAddonVisibilityLookup, "harAddonVisibilityLookup", false);
         Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);

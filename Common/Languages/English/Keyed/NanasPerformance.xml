@@ -14,6 +14,9 @@
   <NanasPerformance_KiiroEarTailAnimation>Kiiro Ear and Tail Animation+</NanasPerformance_KiiroEarTailAnimation>
   <NanasPerformance_KiiroCycleLookup>Reduce ear and tail animation overhead</NanasPerformance_KiiroCycleLookup>
   <NanasPerformance_KiiroCycleLookupDetails>Reduces repeated work when drawing Kiiro ears and tails. Animation timing stays the same.</NanasPerformance_KiiroCycleLookupDetails>
+  <NanasPerformance_KiiroSchizonepetaGum>Kiiro Schizonepeta Gum</NanasPerformance_KiiroSchizonepetaGum>
+  <NanasPerformance_KiiroGumJobLookup>Reduce chewing gum job check overhead</NanasPerformance_KiiroGumJobLookup>
+  <NanasPerformance_KiiroGumJobLookupDetails>Uses less temporary memory when animals check for the schizonepeta chewing gum job.</NanasPerformance_KiiroGumJobLookupDetails>
   <NanasPerformance_HumanoidAlienRaces>Humanoid Alien Races</NanasPerformance_HumanoidAlienRaces>
   <NanasPerformance_HarAddonOffsetLookup>Reduce body addon rendering overhead</NanasPerformance_HarAddonOffsetLookup>
   <NanasPerformance_HarAddonOffsetLookupDetails>Uses less temporary memory when drawing ears, tails, and other race-specific features.</NanasPerformance_HarAddonOffsetLookupDetails>

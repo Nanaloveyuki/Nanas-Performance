@@ -14,6 +14,9 @@
   <NanasPerformance_KiiroEarTailAnimation>绮罗耳尾动画+</NanasPerformance_KiiroEarTailAnimation>
   <NanasPerformance_KiiroCycleLookup>减轻耳尾动画开销</NanasPerformance_KiiroCycleLookup>
   <NanasPerformance_KiiroCycleLookupDetails>绘制绮罗的耳尾动画时，减少查找已有动画状态的开销，保留原来的动画节奏。</NanasPerformance_KiiroCycleLookupDetails>
+  <NanasPerformance_KiiroSchizonepetaGum>绮罗荆芥口香糖</NanasPerformance_KiiroSchizonepetaGum>
+  <NanasPerformance_KiiroGumJobLookup>减轻口香糖任务检查开销</NanasPerformance_KiiroGumJobLookup>
+  <NanasPerformance_KiiroGumJobLookupDetails>动物选择下一项任务时，检查是否需要荆芥口香糖会少用一些临时内存。</NanasPerformance_KiiroGumJobLookupDetails>
   <NanasPerformance_HumanoidAlienRaces>人形外星种族框架（HAR）</NanasPerformance_HumanoidAlienRaces>
   <NanasPerformance_HarAddonOffsetLookup>减轻外观绘制开销</NanasPerformance_HarAddonOffsetLookup>
   <NanasPerformance_HarAddonOffsetLookupDetails>绘制耳朵、尾巴等种族外观部件时，少用一些临时内存。</NanasPerformance_HarAddonOffsetLookupDetails>
