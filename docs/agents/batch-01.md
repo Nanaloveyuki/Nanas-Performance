@@ -109,6 +109,8 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 若采纳，单独重启开关，检查墙门、重叠烟雾、扩散途中存读档、角色进出和消散。另一个每 24 tick 枚举 `AllPawnsSpawned` 的点暂留，空间索引替代需先证明按 pawn `Position` 判定、去重和处理顺序。月相和夜间能力本已分别按 30/250 tick 错开，冲击波空闲仅查队列，医者试炼无记录时仅取模，不进首批实施。
 
+[P22 实机复核](batch-22.md)用真实 A/B 弹体确认了重复格访问和重叠效果。两团常规重叠仍只有几微秒量级。原角色扫描的具体列表试样没有超过原方法，两项均暂不实现。
+
 ## MI-01 复用翅膀部位索引
 
 **本轮实现结束，独立复核、隔离启动、新图翼部判定及自然起降通过。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
