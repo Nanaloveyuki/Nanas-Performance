@@ -42,9 +42,9 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## MI-01 缓存翅膀部位索引
 
-**待确认运行时目标，之后优先实现。** `CompFlightControl.CompTick()` 逐 tick 经 `CanFly` 调 `HasBodyPart`，使用闭包和 `BodyDef.AllParts` 查翼部位。`Defs/ThingDefs_Races/Race_Milira.xml` 把组件挂在 `Milira_Race`，`Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 有两条 `Milira_Wing` 记录，不能只取第一条。两套 DLL 的这条路径均有静态证据，文中的 Def 路径以实际加载的版本目录为前缀。
+**先验已复核。** `CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
 
-缓存 `(BodyDef, BodyPartDef)` 对应的**全部匹配记录**及原顺序，并在 Def 重建时更新。不缓存 `CanFly` 或缺翼结果，仍实时调用 `HediffSet.PartIsMissing`，保留原来任一匹配翼缺失就不能飞的行为。先看生效 DLL 及 `CanFly`/通知路径已有补丁，再选最窄的替换点。默认关闭，重启生效。对照失去单翼、同类部位恢复、三种飞行模式、饥饿和飞行耗食、存读档。性能只看去掉的全身体部位扫描或分配。
+复用 RimWorld 1.7 的 `BodyDef.GetPartsWithDef` 索引，它按原顺序取出全部匹配记录、随原生 `ClearCachedData` 清除，无须另造缓存或重载钩子。不缓存 `CanFly` 或缺翼结果，仍按序实时调用 `HediffSet.PartIsMissing`。任一匹配翼缺失时返回假，全部匹配翼存在或没有匹配部位时返回真。空的部位 Def 保留原方法。实际运行时从已加载包判定目标，以 getter、谓词和相关回调的真实签名与补丁状态为准。已审阅的 FMPO 兼容模块改的是光照燃料容器相关路径，旧日志本身不证明飞行 getter 有冲突。默认关闭，重启生效。对照单翼缺失、恢复、无匹配部位、三种飞行模式、饥饿和飞行耗食、存读档。静态工作量是从扫描全身体部位改为查匹配部位，不能当作实测耗时。
 
 另有未飞且有 `CurJob` 时逐 tick 补发 `Notify_JobStarted`。暂不删或按 `Job` 粗缓存，因为同一 `Job` 内征召、移动、敌对目标和冷却都可能变化。`CompKingCauseHediffAoE` 的 1.7 Def 引用在 XML 注释中，不能当活跃热点。全局一份的 `MiliraGameComponent_OverallControl.GameComponentTick` 主要对低频事件取模，当前不改触发顺序或随机数。
 
