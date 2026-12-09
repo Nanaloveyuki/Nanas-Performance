@@ -1,0 +1,43 @@
+# ADR 0001 · 1.7 工程、补丁与 IrisMenus 设置
+
+这是首期实施方案，尚未落地。本文记录跨批次共用的决定。单个候选的玩法验证、目标签名和具体改法放在对应批次，不写进本 ADR。
+
+## 工程边界
+
+先做一个独立 Mod 和一个 C# 项目。依赖 Harmony 与 IrisMenus，所有被优化模组均为软目标。首期对齐本机 Windows 游戏 `1.7.5028 rev893`，WSL 已有 .NET SDK `10.0.401`。按 `net10.0` 构建，引用目录要指向 1.7 游戏根，使用 `Assembly-CSharp.dll` 与 `UnityStubs.dll`，不沿用传统 `RimWorldWin64_Data/Managed` 路径。本项目不为 RimWorld 1.6 构建或验收。若目标没有可用的 1.7 内容，允许优化它在 **1.7 游戏中**实际加载且能工作的 1.6 内容。不修改工坊加载清单、不强行加载备用程序集。
+
+| 路径 | 作用 |
+| --- | --- |
+| `About/About.xml`、`LoadFolders.xml` | 1.7 元数据、明确的共享和版本加载路径。优化目标不放进强依赖清单。 |
+| `Common/Languages/{ChineseSimplified,English}/Keyed/` | 设置文案与状态提示，设置键独立于显示文本。 |
+| `Source/NanasPerformance.csproj`、`Source/Settings/` | 一个程序集，一个 `Mod` 入口，设置读写和 Iris 页面。 |
+| `Source/Patches/<Target>/` | 一个文件夹对应一个目标包，按功能显式注册。确有共用代码再抽取。 |
+| `scripts/deploy.sh`、`artifacts/nanas_performance/` | 单 Mod 的本地构建和部署入口，先暂存完整可加载目录，再独立部署到游戏。 |
+
+MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssemblyPath`。本机 `RimWorldDir`/`RIMWORLD_DIR` 指向 `/mnt/e/Apps/Steam/steamapps/common/RimWorld`。IrisMenus 参考位置是 `../RimworldMods/iris_menus/1.7/Assemblies/IrisMenus.dll`，已安装副本可用 `Mods/IrisMenus/1.7/Assemblies/IrisMenus.dll`。Harmony 参考工坊包 `2009463077/1.7/Assemblies/0Harmony.dll`，本机元数据为 `brrainz.harmony` 3.0.4.0。显式配置优先于本地参考路径。编译产物不是 Git 输入。兄弟仓没有 Iris DLL 时，单独构建或传入已安装 DLL，不提交对方程序集。运行时提供的引用用 `Private=false`，部署不捆绑游戏、Harmony、IrisMenus 或任何工坊 DLL。About 的加载顺序按实际依赖填写。
+
+## 每个补丁如何装载
+
+- 先读取设置，再在正确加载阶段确认该功能启用、目标 package ID 已加载，并解析确切的类型、方法签名及必要的补丁身份。依赖包、类型反射、设置开关及日志都不放进每 tick 路径。
+- 用自有 Harmony ID 安装选中的补丁。不全程序集 `PatchAll()`，不为未启用的目标先挂一个空检查。缺目标时跳过，目标存在但签名或假设不匹配时一次性记录原因，不影响其他模块。
+- 若需要撤掉上游补丁，先确认注册时机与实际 `GetPatchInfo`，只处理核对过的目标方法和上游补丁方法，保留其他 owner 和同 owner 的其他逻辑。若只能依靠 `Prefix` 跳过整段原方法，先证实第三方前后置和原副作用不受影响。对签名或应用顺序无法确认的版本保持上游原样。 [Harmony 执行顺序](https://harmony.pardeike.net/v2/articles/execution.html) · [Harmony API](https://harmony.pardeike.net/v2/api/HarmonyLib.Harmony.html)
+- 首轮候选默认关闭以便逐项观察。每个独立改动有稳定设置键及明确生效时机。装载/撤销补丁的选项默认重启生效。改变 Def 的选项明确提示需重启并重载 Def，由相应阶段读取配置。本机 1.7 装载顺序为 `CreateModClasses → LoadModXML → ApplyPatches → ParseAndProcessXML`，若做 Def 改动，以实际选用的注入点验证设置已经加载。只有纯参数或已证实可立即切换且生命周期完整的逻辑，才标为立即生效。
+
+## IrisMenus 原生设置
+
+参考 `../RimworldMods` 提交 `132addd` 上的 IrisMenus 2.0.3，package ID 为 `Nanaloveyuki.IrisMenus`，本地发布记录为 `3798502474`。直接依赖该提供者。只实现 IrisMenus 原生设置页，不并行维护 Verse `Widgets` 页面，也不做自绘样式。
+
+1. 通过 `GetSettings<T>()` 读取配置，用 `ModSettings.ExposeData()` 持久化。`MenuRegistry.Register(this, "optimizations", Title, static _ => { }, WriteSettings)` 注册稳定 ID 和保存回调，必填的旧式绘制回调留空操作。随后用同 ID `RegisterPresentation` 注册 `MenuPresentation` 工厂，返回 `MenuNativePage`。换页和正常关闭时由宿主调用保存回调，绘制时不落盘。标准入口实现 `SettingsCategory()`，交由 IrisMenus 路由，不另写 `DoSettingsWindowContents` 或补 `Dialog_ModSettings`。搜索有需要时注册同 ID 的 provider 与定位锚点。
+2. 页面借用 Iris 宿主传入的 `UiContext` 和页内布局区域。宿主拥有帧的开始/结束、顶层 overlay 和 context 的回收。页面创建一次控件，只释放自身拥有的资源，不另建 context，不自行开启帧。`Draw` 只使用本地 `Rect` 和 Iris 布局，统一一个主要滚动容器。需要下拉等交互时遵守 `Prepare` 和 `DrawOverlay` 的宿主应用上下文，不把 overlay 挤进滚动裁切。
+3. 首版一页即可，按目标包分组。功能开关用 `UiSwitch`，多选需要时用 `UiCheckbox`，滑条和下拉只在确有需求时使用 `UiSlider`/`UiSelect`。标题、标签、提示使用 context 标签、Palette、Scale 以及 `UiTooltip`/`UiHoverCard`。选项旁直接标「立即生效」「需重启游戏」或「需重启并重新加载 Def」。缺失目标时隐藏对应分组或显示不可用说明，不绘制可误操作的开关。页面读取一次探测出的状态，不在 GUI repaint 里枚举 Mod、反射或检查补丁。
+4. 首次游戏内确认主菜单和存档内均能经标准入口进入原生页，滚动和提示不抢输入，重开设置仍有保存值，重启型开关不误标已在本次运行生效。按实际使用的 UI 比例缩放检查文字与滚动，没有原生下拉时不额外制造验证场景。
+
+原生接入优先看 `iris_menus/docs/agents/integration.md` 与 `iris_menus/tests/ApiConsumer/ExampleMod.cs`。路由和生命周期再核对 `iris_menus/Source/` 下的 `Registry/MenuRegistry.cs`、`Compatibility/SettingsEntryRouter.cs`、`Hosting/MenuWindow.Native.cs` 与 `Hosting/MenuSession.cs`。可对照 `lead_your_pets/IrisMenus/Source/LeashSettingsPage.cs` 的控件用法，但不复制该项目可选桥接层和双程序集设计。
+
+## 打包与部署
+
+参考 monorepo 的 `scripts/deploy.sh`、`scripts/python/deploy.py` 和 `scripts/deploy/auto_cutter_interval_fix.json` 单 Mod 清单。不直接调用绑定 monorepo 根的脚本，不引入多 Mod 编排、Carbon、1.6 归档或其他项目专用打包逻辑。
+
+先实现 `bash scripts/deploy.sh --build-only`，生成 `artifacts/nanas_performance/` 完整暂存包并检查 `About/About.xml`、`LoadFolders.xml`、共享语言目录及 `1.7/Assemblies/NanasPerformance.dll`。不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。单独部署操作向操作者显示解析出的目标，只允许游戏 `Mods/` 的该项目专属直接子目录。检查目标包身份，保留已有 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不接触安装目录，实际部署写入前检查游戏已退出，WSL 要检查 Windows 的游戏进程。
+
+这些路径和命令约定均为待实现接口。第一个工程变更应该能仅启用本 Mod 及硬依赖完成构建和启动，待基础可用再引入第一个优化目标。
