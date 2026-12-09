@@ -21,6 +21,9 @@
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
   <NanasPerformance_FacialFrameLookup>减轻表情动画开销</NanasPerformance_FacialFrameLookup>
   <NanasPerformance_FacialFrameLookupDetails>绘制角色表情时少用一些临时内存，保留原来的表情效果。</NanasPerformance_FacialFrameLookupDetails>
+  <NanasPerformance_AncotLibrary>Ancot Library</NanasPerformance_AncotLibrary>
+  <NanasPerformance_AncotAddonRegenerationLookup>减轻外观图层重建开销</NanasPerformance_AncotAddonRegenerationLookup>
+  <NanasPerformance_AncotAddonRegenerationLookupDetails>重新建立耳朵、尾巴等外观图层时，少用一些临时内存。</NanasPerformance_AncotAddonRegenerationLookupDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
 </LanguageData>

@@ -20,6 +20,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool harRacePatchUnavailable;
     private bool facialAnimationLoaded;
     private bool facialFramePatchUnavailable;
+    private bool ancotHarLoaded;
+    private bool ancotAddonRegenerationPatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -32,7 +34,7 @@ public sealed class NanasPerformanceMod : Mod
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
-                facialAnimationLoaded, facialFramePatchUnavailable)));
+                facialAnimationLoaded, facialFramePatchUnavailable, ancotHarLoaded, ancotAddonRegenerationPatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -62,6 +64,12 @@ public sealed class NanasPerformanceMod : Mod
         harAddonVisibilityPatchUnavailable = harLoaded && settings.HarAddonVisibilityLookup && !HarAddonVisibilityLookup.TryInstall(har);
         harRacePatchUnavailable = harLoaded && settings.HarRaceLookup && !HarRaceLookup.TryInstall(har);
 
+        var ancot = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, AncotAddonRegenerationLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        ancotHarLoaded = harLoaded && ancot != null && AncotAddonRegenerationLookup.HasPayloads(ancot, har);
+        ancotAddonRegenerationPatchUnavailable = ancotHarLoaded && settings.AncotAddonRegenerationLookup
+            && !AncotAddonRegenerationLookup.TryInstall(ancot, har);
+
         var facialAnimation = LoadedModManager.RunningModsListForReading.Find(mod =>
             string.Equals(mod.PackageIdPlayerFacing, FacialFrameLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         facialAnimationLoaded = facialAnimation != null;
@@ -78,6 +86,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool HarAddonVisibilityLookup;
     internal bool HarRaceLookup;
     internal bool FacialFrameLookup;
+    internal bool AncotAddonRegenerationLookup;
 
     public override void ExposeData()
     {
@@ -88,6 +97,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref HarAddonVisibilityLookup, "harAddonVisibilityLookup", false);
         Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);
         Scribe_Values.Look(ref FacialFrameLookup, "facialFrameLookup", false);
+        Scribe_Values.Look(ref AncotAddonRegenerationLookup, "ancotAddonRegenerationLookup", false);
     }
 }
 

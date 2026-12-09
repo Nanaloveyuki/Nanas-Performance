@@ -21,6 +21,9 @@
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
   <NanasPerformance_FacialFrameLookup>Reduce facial animation overhead</NanasPerformance_FacialFrameLookup>
   <NanasPerformance_FacialFrameLookupDetails>Uses less temporary memory when drawing facial expressions. Expressions stay the same.</NanasPerformance_FacialFrameLookupDetails>
+  <NanasPerformance_AncotLibrary>Ancot Library</NanasPerformance_AncotLibrary>
+  <NanasPerformance_AncotAddonRegenerationLookup>Reduce body addon rebuild overhead</NanasPerformance_AncotAddonRegenerationLookup>
+  <NanasPerformance_AncotAddonRegenerationLookupDetails>Uses less temporary memory when rebuilding ears, tails, and other race-specific graphics.</NanasPerformance_AncotAddonRegenerationLookupDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
 </LanguageData>
