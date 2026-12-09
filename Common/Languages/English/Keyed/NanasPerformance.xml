@@ -10,7 +10,7 @@
   <NanasPerformance_MiliraWingLookupDetails>When a Milira checks whether they can fly, the game checks their wings directly instead of scanning every body part.</NanasPerformance_MiliraWingLookupDetails>
   <NanasPerformance_KiiroEarTailAnimation>Kiiro Ear and Tail Animation+</NanasPerformance_KiiroEarTailAnimation>
   <NanasPerformance_KiiroCycleLookup>Reduce ear and tail animation overhead</NanasPerformance_KiiroCycleLookup>
-  <NanasPerformance_KiiroCycleLookupDetails>Spend less work looking up existing animation states when drawing Kiiro ears and tails. Animation timing stays the same.</NanasPerformance_KiiroCycleLookupDetails>
+  <NanasPerformance_KiiroCycleLookupDetails>Reduces repeated work when drawing Kiiro ears and tails. Animation timing stays the same.</NanasPerformance_KiiroCycleLookupDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
 </LanguageData>
