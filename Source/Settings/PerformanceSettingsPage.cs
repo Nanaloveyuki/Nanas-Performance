@@ -21,6 +21,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow harAddon;
     private readonly OptionRow harAddonVisibility;
     private readonly OptionRow harRace;
+    private readonly OptionRow harConditionalAddon;
     private readonly OptionRow facialAnimation;
     private readonly OptionRow facialThoughtMatch;
     private readonly OptionRow ancotAddonRegeneration;
@@ -30,6 +31,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
         bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
         bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
+        bool harConditionalAddonLoaded, bool harConditionalAddonPatchUnavailable,
         bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool facialThoughtMatchPatchUnavailable,
         bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
     {
@@ -57,6 +59,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
                 "NanasPerformance_HarAddonVisibilityLookupDetails", harAddonVisibilityPatchUnavailable);
             harRace = new OptionRow(ui, null, "NanasPerformance_HarRaceLookup",
                 "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
+            if (harConditionalAddonLoaded)
+                harConditionalAddon = new OptionRow(ui, null, "NanasPerformance_HarConditionalAddonLookup",
+                    "NanasPerformance_HarConditionalAddonLookupDetails", harConditionalAddonPatchUnavailable);
         }
         if (facialAnimationLoaded)
         {
@@ -83,7 +88,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
             + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
-            + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
+            + (harRace?.Measure(width) ?? 0f) + (harConditionalAddon?.Measure(width) ?? 0f)
+            + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
             + (ancotAddonRegeneration?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
@@ -124,6 +130,11 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             harRace.Draw(x, y, width, ref settings.HarRaceLookup);
             y += harRace.Height;
         }
+        if (harConditionalAddon != null)
+        {
+            harConditionalAddon.Draw(x, y, width, ref settings.HarConditionalAddonLookup);
+            y += harConditionalAddon.Height;
+        }
         if (facialAnimation != null)
         {
             facialAnimation.Draw(x, y, width, ref settings.FacialFrameLookup);
@@ -144,6 +155,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         harAddon?.Dispose();
         harAddonVisibility?.Dispose();
         harRace?.Dispose();
+        harConditionalAddon?.Dispose();
         facialAnimation?.Dispose();
         facialThoughtMatch?.Dispose();
         ancotAddonRegeneration?.Dispose();

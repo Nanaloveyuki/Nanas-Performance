@@ -18,6 +18,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool harAddonPatchUnavailable;
     private bool harAddonVisibilityPatchUnavailable;
     private bool harRacePatchUnavailable;
+    private bool harConditionalAddonLoaded;
+    private bool harConditionalAddonPatchUnavailable;
     private bool facialAnimationLoaded;
     private bool facialFramePatchUnavailable;
     private bool facialThoughtMatchPatchUnavailable;
@@ -35,6 +37,7 @@ public sealed class NanasPerformanceMod : Mod
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
+                harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
                 facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable,
                 ancotHarLoaded, ancotAddonRegenerationPatchUnavailable)));
     }
@@ -65,6 +68,9 @@ public sealed class NanasPerformanceMod : Mod
         harAddonPatchUnavailable = harLoaded && settings.HarAddonOffsetLookup && !HarAddonOffsetLookup.TryInstall(har);
         harAddonVisibilityPatchUnavailable = harLoaded && settings.HarAddonVisibilityLookup && !HarAddonVisibilityLookup.TryInstall(har);
         harRacePatchUnavailable = harLoaded && settings.HarRaceLookup && !HarRaceLookup.TryInstall(har);
+        harConditionalAddonLoaded = harLoaded && HarConditionalAddonLookup.HasPayload(har);
+        harConditionalAddonPatchUnavailable = harConditionalAddonLoaded && settings.HarConditionalAddonLookup
+            && !HarConditionalAddonLookup.TryInstall(har);
 
         var ancot = LoadedModManager.RunningModsListForReading.Find(mod =>
             string.Equals(mod.PackageIdPlayerFacing, AncotAddonRegenerationLookup.PackageId, StringComparison.OrdinalIgnoreCase));
@@ -89,6 +95,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool HarAddonOffsetLookup;
     internal bool HarAddonVisibilityLookup;
     internal bool HarRaceLookup;
+    internal bool HarConditionalAddonLookup;
     internal bool FacialFrameLookup;
     internal bool FacialThoughtMatchLookup;
     internal bool AncotAddonRegenerationLookup;
@@ -101,6 +108,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
         Scribe_Values.Look(ref HarAddonVisibilityLookup, "harAddonVisibilityLookup", false);
         Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);
+        Scribe_Values.Look(ref HarConditionalAddonLookup, "harConditionalAddonLookup", false);
         Scribe_Values.Look(ref FacialFrameLookup, "facialFrameLookup", false);
         Scribe_Values.Look(ref FacialThoughtMatchLookup, "facialThoughtMatchLookup", false);
         Scribe_Values.Look(ref AncotAddonRegenerationLookup, "ancotAddonRegenerationLookup", false);

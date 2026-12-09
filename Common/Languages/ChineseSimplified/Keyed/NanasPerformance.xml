@@ -18,6 +18,8 @@
   <NanasPerformance_HarAddonVisibilityLookupDetails>检查耳朵、尾巴等外观部件是否显示时，少用一些临时内存。</NanasPerformance_HarAddonVisibilityLookupDetails>
   <NanasPerformance_HarRaceLookup>减轻种族饮食检查开销</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>角色寻找食物时，检查种族饮食限制会少用一些临时内存。</NanasPerformance_HarRaceLookupDetails>
+  <NanasPerformance_HarConditionalAddonLookup>减轻条件图层更新开销</NanasPerformance_HarConditionalAddonLookup>
+  <NanasPerformance_HarConditionalAddonLookupDetails>检查哪些外观图层需要随角色状态更新时，少用一些临时内存。</NanasPerformance_HarConditionalAddonLookupDetails>
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
   <NanasPerformance_FacialFrameLookup>减轻表情动画开销</NanasPerformance_FacialFrameLookup>
   <NanasPerformance_FacialFrameLookupDetails>绘制角色表情时少用一些临时内存，保留原来的表情效果。</NanasPerformance_FacialFrameLookupDetails>

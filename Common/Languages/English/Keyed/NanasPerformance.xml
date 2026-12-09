@@ -18,6 +18,8 @@
   <NanasPerformance_HarAddonVisibilityLookupDetails>Uses less temporary memory when checking whether ears, tails, and other race-specific features should be shown.</NanasPerformance_HarAddonVisibilityLookupDetails>
   <NanasPerformance_HarRaceLookup>Reduce racial food check overhead</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>Uses less temporary memory to check racial food restrictions when characters look for food.</NanasPerformance_HarRaceLookupDetails>
+  <NanasPerformance_HarConditionalAddonLookup>Reduce conditional body addon update overhead</NanasPerformance_HarConditionalAddonLookup>
+  <NanasPerformance_HarConditionalAddonLookupDetails>Uses less temporary memory when checking which body addons need updating after a change in a character’s state.</NanasPerformance_HarConditionalAddonLookupDetails>
   <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
   <NanasPerformance_FacialFrameLookup>Reduce facial animation overhead</NanasPerformance_FacialFrameLookup>
   <NanasPerformance_FacialFrameLookupDetails>Uses less temporary memory when drawing facial expressions. Expressions stay the same.</NanasPerformance_FacialFrameLookupDetails>
