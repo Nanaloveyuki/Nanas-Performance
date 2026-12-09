@@ -15,7 +15,7 @@
 
 ## KA-01 复用已有耳尾动画周期
 
-**本轮实现结束，独立复核与隔离启动通过，地图互动待验。** 实现提交 `5d7a5ab`。
+**本轮实现结束，独立复核、隔离启动和新图互动状态通过。** 实现提交 `5d7a5ab`。
 
 `KiiroAnimationCycleState.TryGetCycleTick(Pawn, KiiroAnimatedPart, int, KiiroEarTailAnimationSettingsDef, out int)` 在渲染时按游戏 tick 求动画进度，不是给所有角色每 tick 发动画更新。原普通路径进入 `PartStates.GetOrAdd(key, factory)` 时，每次都新建捕获工厂委托，尽管大部分已有状态不调用工厂。方法入口另有一个早建的 display class，不能把两种分配都算成此切片能省掉的量。
 
@@ -29,7 +29,17 @@
 
 在本机 `1.7.5028 rev893` 的临时克隆和独立 profile，只启用 Core、所需前置、Kiiro 主包、动画+、互动、本 Mod 及只读观察器，预置 `kiiroCycleLookup=true`。实物 `Assemblies/KiiroEarTailAnimation.dll` 启动时的 MVID 为 `cbde99f3-8643-4506-a883-14b164fc50bd`。观察到 `Nanaloveyuki.NanasPerformance=NanasPerformance.KiiroCycleLookup.Transpile` 注册在目标方法上。互动包 MVID 与上表对应，Kiiro 主包实际回退到 `1.6/Assemblies/Kiiro.dll`。观察器确认动画目标与开关为真、Wolfein 和 Milira 两状态为假。这验证的是加载筛选进入了正确的分支，未渲染设置页。
 
-实际游戏进程自行退出，原生退出码 0。Core-only 组有两条绮罗武器音效引用警告，未发现程序集或补丁错误。正式配置/日志哈希前后不变，临时副本已清理。菜单可见性和保存、视角移开再返回、揉耳、咬尾、拥抱、中断和互动中存读档仍待实机。下一次实机不要只看站立或移动时有无摆动。
+实际游戏进程自行退出，原生退出码 0。Core-only 组有两条绮罗武器音效引用警告，未发现程序集或补丁错误。正式配置/日志哈希前后不变，临时副本已清理。此次只查启动，没有进地图。
+
+### KA-01 真实新图互动状态
+
+`1.7.5028 rev893` 的 `-Headless -quicktest` 在同类 Core-only 隔离配置真实生成 250×250 地图。实际载入的动画包、互动包 MVID 与上述一致。Kiiro 走 `1.6/Assemblies/Kiiro.dll`，MVID `3c3b4e6d-20aa-4d3e-a53a-7225f86fe220`，KA-01 的 transpiler owner 在位。观察器生成两名相邻的成年绮罗殖民者，用 `JobMaker` 和角色任务 API 派发原互动 Job，不经菜单、不直接写覆写。普通 `None` 周期重复读一致，游戏再推进 5 tick 后按原时间轴变化。
+
+- 真实 `KETI_MassageEars` 进入等待阶段后双耳为 `ForceActive`、尾部为 `None`。探测到双耳的周期进度从 0/18 推进至 12/18。
+- 真实 `KETI_BiteTail` 进入等待阶段后尾部为 `Freeze`，两耳为 `None`。尾部不返回普通周期。
+- 两项都在覆写到期前通过原任务接口用 `InterruptForced` 取消，同 tick 覆写和接受者标记都清除，随后恢复普通周期的原时间轴。没有调用手动清理 API。
+
+进程自主退出 0，无存档生成，正式配置和日志哈希未变，临时副本已清理。原 Core-only 音效警告之外，地图加载在观察器前出现一条 Biotech 专属搬运功能诊断，不能把整组标成无错误。这里验证真实 Job 的查询期状态与中断，不是点击菜单资格、自然完成、互动中存读档、动画渲染、视角返回或帧率。
 
 ## 互动侧的兼容边界
 
