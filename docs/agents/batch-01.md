@@ -36,7 +36,11 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## WF-02 全部扩散后跳过麻醉雾扫描
 
-**有对应游玩场景再做。** `1.7/Defs/ThingDefs_Weapon/Ranged_Industrial.xml` 定义的 A/B 麻醉雾每 tick 更新、寿命 900 tick、半径 3/6。`Wolfein.Thing_AnesthesiaFog.UpdateActiveCells()` 在所有可达格已激活后仍逐 tick 枚举 `reachableCells`。可在证实 `activeCells` 为有效可达集合的子集、不会提前失活后，尝试两集合数量相等时跳过这一私有更新。不改初次 BFS、扩散时点、网格注册、消散清理或每 24 tick 的麻醉作用。
+**有对应游玩场景再做。** `1.7/Defs/ThingDefs_Weapon/Ranged_Industrial.xml` 定义的 A/B 麻醉雾每 tick 更新、寿命 900 tick、半径 3/6。`Wolfein.Thing_AnesthesiaFog.UpdateActiveCells()` 在所有可达格已激活后仍逐 tick 枚举 `reachableCells`。已在当前 DLL 追完两私有集合的写入点。`SpawnSetup` 重做 BFS 并清空旧集合，更新只把可达且到龄的格子加入 `activeCells`，首次加入时才标绘制脏并注册，持续期间不会提前移除格子。因此两集合非空且数量相等后，该私有方法不会再产生有效更新。这是可以短路的窄范围，不改初次 BFS、扩散时点、网格注册、消散清理或每 24 tick 的麻醉作用。
+
+静态示例限定无遮挡、非地图边缘且年龄 1–899 每 tick 都更新。A 的 29 格在年龄 6 全部激活，此后约 25,897 次格访问和重复插入尝试。B 的 113 格在年龄 12 全部激活，此后约 100,231 次。这些是按样例计算的操作数，不是实测耗时，也不代表没有麻醉雾的存档能受益。读档仍用旧的 `startTick` 重做 BFS 并补激活到龄格，运行中开关门不重新扩散，这是原有语义。自然到期、提前销毁或离图的清理均留在原方法。
+
+离线夹具用预填满的集合调用工坊 DLL 的真实方法，待测方法 IL 保持不变，只在临时副本禁掉 GPU 静态初始化。WSL x64 / i5-12400F / .NET 10 的两次进程中，A 原路径中位约 0.54 µs/调用，B 约 2.12–2.14 µs/调用，两者都无分配。单独的数量比较不包括 Harmony 开销，不能拿来推实机倍率。按原路径粗算，十团已铺满的 B 合计也约 0.021 ms/游戏 tick。暂不为低重叠场景增加补丁和设置，等常用场景证实密集重叠值得再做。
 
 若采纳，单独重启开关，检查墙门、重叠烟雾、扩散途中存读档、角色进出和消散。另一个每 24 tick 枚举 `AllPawnsSpawned` 的点暂留，空间索引替代需先证明按 pawn `Position` 判定、去重和处理顺序。月相和夜间能力本已分别按 30/250 tick 错开，冲击波空闲仅查队列，医者试炼无记录时仅取模，不进首批实施。
 
