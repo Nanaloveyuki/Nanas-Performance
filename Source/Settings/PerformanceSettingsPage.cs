@@ -18,14 +18,17 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow wolfein;
     private readonly OptionRow milira;
     private readonly OptionRow kiiroAnimation;
+    private readonly OptionRow harAddon;
+    private readonly OptionRow harRace;
     private readonly Action<Rect> drawContent;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
-        bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable)
+        bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
+        bool harAddonPatchUnavailable, bool harRacePatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded)
+        if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded && !harLoaded)
             return;
 
         this.settings = settings;
@@ -40,6 +43,13 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         if (kiiroAnimationLoaded)
             kiiroAnimation = new OptionRow(ui, "NanasPerformance_KiiroEarTailAnimation", "NanasPerformance_KiiroCycleLookup",
                 "NanasPerformance_KiiroCycleLookupDetails", kiiroAnimationPatchUnavailable);
+        if (harLoaded)
+        {
+            harAddon = new OptionRow(ui, "NanasPerformance_HumanoidAlienRaces", "NanasPerformance_HarAddonOffsetLookup",
+                "NanasPerformance_HarAddonOffsetLookupDetails", harAddonPatchUnavailable);
+            harRace = new OptionRow(ui, null, "NanasPerformance_HarRaceLookup",
+                "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
+        }
     }
 
     public override void Draw(Rect rect)
@@ -53,7 +63,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
-        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f);
+        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
+            + (harAddon?.Measure(width) ?? 0f) + (harRace?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -74,7 +85,17 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             y += milira.Height;
         }
         if (kiiroAnimation != null)
+        {
             kiiroAnimation.Draw(x, y, width, ref settings.KiiroCycleLookup);
+            y += kiiroAnimation.Height;
+        }
+        if (harAddon != null)
+        {
+            harAddon.Draw(x, y, width, ref settings.HarAddonOffsetLookup);
+            y += harAddon.Height;
+        }
+        if (harRace != null)
+            harRace.Draw(x, y, width, ref settings.HarRaceLookup);
     }
 
     public override void Dispose()
@@ -83,6 +104,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         wolfein?.Dispose();
         milira?.Dispose();
         kiiroAnimation?.Dispose();
+        harAddon?.Dispose();
+        harRace?.Dispose();
     }
 
     private sealed class OptionRow : IDisposable
@@ -95,13 +118,14 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         private readonly string status;
         private float detailsHeight;
         private float statusHeight;
-        internal float Height => 96f * ui.Scale + detailsHeight + statusHeight;
+        private float HeaderHeight => title == null ? 0f : 28f * ui.Scale;
+        internal float Height => HeaderHeight + 68f * ui.Scale + detailsHeight + statusHeight;
 
         internal OptionRow(UiContext ui, string titleKey, string labelKey, string detailsKey, bool unavailable)
         {
             this.ui = ui;
             toggle = new UiSwitch(ui);
-            title = titleKey.Translate();
+            title = titleKey == null ? null : titleKey.Translate().ToString();
             label = labelKey.Translate();
             details = detailsKey.Translate();
             status = (unavailable ? "NanasPerformance_PatchUnavailable" : "NanasPerformance_RestartRequired").Translate();
@@ -120,9 +144,11 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         internal void Draw(float x, float y, float width, ref bool enabled)
         {
             float scale = ui.Scale;
-            ui.Label(new Rect(x, y + 8f * scale, width, 28f * scale), title, ui.Palette.Muted);
-            enabled = toggle.Draw(new Rect(x, y + 36f * scale, width, 40f * scale), enabled, label, scale: scale);
-            float detailsY = y + 80f * scale;
+            if (title != null)
+                ui.Label(new Rect(x, y + 8f * scale, width, HeaderHeight), title, ui.Palette.Muted);
+            float controlsY = y + HeaderHeight;
+            enabled = toggle.Draw(new Rect(x, controlsY + 8f * scale, width, 40f * scale), enabled, label, scale: scale);
+            float detailsY = controlsY + 52f * scale;
             ui.Label(new Rect(x, detailsY, width, detailsHeight), details, ui.Palette.Ink, TextAnchor.UpperLeft, wrap: true);
             ui.Label(new Rect(x, detailsY + detailsHeight + 4f * scale, width, statusHeight), status, ui.Palette.Muted,
                 TextAnchor.UpperLeft, wrap: true);

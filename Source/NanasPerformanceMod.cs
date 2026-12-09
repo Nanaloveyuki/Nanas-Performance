@@ -14,6 +14,9 @@ public sealed class NanasPerformanceMod : Mod
     private bool miliraPatchUnavailable;
     private bool kiiroAnimationLoaded;
     private bool kiiroAnimationPatchUnavailable;
+    private bool harLoaded;
+    private bool harAddonPatchUnavailable;
+    private bool harRacePatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -24,7 +27,8 @@ public sealed class NanasPerformanceMod : Mod
         MenuRegistry.RegisterPresentation(this, PerformancePageId,
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
-                kiiroAnimationLoaded, kiiroAnimationPatchUnavailable)));
+                kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
+                harAddonPatchUnavailable, harRacePatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -46,6 +50,12 @@ public sealed class NanasPerformanceMod : Mod
             string.Equals(mod.PackageIdPlayerFacing, KiiroCycleLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         kiiroAnimationLoaded = kiiroAnimation != null;
         kiiroAnimationPatchUnavailable = kiiroAnimationLoaded && settings.KiiroCycleLookup && !KiiroCycleLookup.TryInstall(kiiroAnimation);
+
+        var har = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, HarAddonOffsetLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        harLoaded = har != null;
+        harAddonPatchUnavailable = harLoaded && settings.HarAddonOffsetLookup && !HarAddonOffsetLookup.TryInstall(har);
+        harRacePatchUnavailable = harLoaded && settings.HarRaceLookup && !HarRaceLookup.TryInstall(har);
     }
 }
 
@@ -54,12 +64,16 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool WolfeinCorpseFaceLookup;
     internal bool MiliraWingLookup;
     internal bool KiiroCycleLookup;
+    internal bool HarAddonOffsetLookup;
+    internal bool HarRaceLookup;
 
     public override void ExposeData()
     {
         Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
         Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
+        Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
+        Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);
     }
 }
 
