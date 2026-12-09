@@ -20,6 +20,18 @@
 
 该 Core-only 组合在地图验证前有五条来自 `WolfeinPrefab.xml` 的 Biotech 相关 Def 引用缺失。本次正例通过，未把整个组合标成无错误。隔离进程自行退出，退出码 0，正式 `ModsConfig.xml` 与 `Player.log` 哈希前后相同，临时克隆与观察器已删除。只验证实际地图上的查询，不是表情渲染、补给站、60 tick 调度、读档或性能验证。
 
+### WF-01 自动更新尸体表情
+
+另用同版隔离克隆新建 `250×250` 普通地图，启用 Biotech、HAR、Ancot、Wolfein、Facial Animation、沃芬表情附属及项目所需前置。确认 Wolfein DLL MVID `ed8272bf-2bfd-4709-b298-e6e418b49dff`，WF-01 owner 在位，FA-01 关闭。观察器只记录真实组件调用和表情状态，没有调用更新方法或写入表情。
+
+| 游戏刻 | 原生调度与结果 | 全图／尸体候选数 |
+| --- | --- | --- |
+| 60 | 自然扫描返回 0，保持未完成。此后在地图生成一名成年沃芬，tick 70 以游戏原生死亡流程产生有效尸体。 | `34,955 / 0` |
+| 120 | 自然扫描返回 1，原方法写入 FA 控制器，嘴、眼睑、眉从 `normal` 变为 `down`、`downclose`、`angled`，标记完成。测试组合未加载情绪控制器。 | `34,957 / 1` |
+| 180 | 地图组件仍自然收到调度，尸体和表情状态都在，没有再次扫描或写入。 | 不扫描 |
+
+候选数是同一个地图状态下原索引和现尸体索引的列表长度，不是耗时。补给站生成器 `GenStep_SupplyStationCorpses.SpawnCorpseAt` 另在产生尸体时直接调用同一表情应用函数，本次普通地图没有经过这个入口。未绘制尸体、测试补给站玩法或读档。隔离进程退出 0，未发现相关错误，正式配置与日志哈希不变，临时文件已清理。
+
 ### MI-01 真实新图翼部判定
 
 在 `1.7.5028 rev893` 独立 profile，用 `-Headless -quicktest` 新建 250×250 地图，只加载 Core、Royalty、Biotech、Harmony、HAR、Ancot、Milira、IrisMenus、本 Mod 和临时观察器。游戏 tick 1 确认实际 `Mods/Milira/1.6/Assemblies/Milira.dll`（MVID `64705d78-2ee0-434c-95d0-27029d80072f`）已加载，`get_HasBodyPart` 的前置 owner 是 `Nanaloveyuki.NanasPerformance`。
@@ -52,13 +64,13 @@
 
 ## WF-01 尸体表情使用尸体索引
 
-**本轮实现结束，独立复核、隔离启动和新图查询通过。** 实现提交为 `5439ade`。`Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。原方法枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
+**本轮实现结束，独立复核、隔离启动、新图查询和自动更新通过。** 实现提交为 `5439ade`。`Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。原方法枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
 
 Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `ThingsInGroup(ThingRequestGroup.Corpse)`，匹配失败保留原行为。该列表按 `Corpse` 可赋值类型收录尸体，包含派生类。保留 `Corpse { InnerPawn != null }`、原表情调用和计数，以及首次发现有效尸体批次后停止的行为。不改为仅补给站地图执行。两个索引的遍历顺序可能不同，已核的 Facial Animation 设置只写个体自身、不用共享随机数。第三方若改尸体索引契约或引入依赖跨尸体顺序的副作用，需按实际组合复核。
 
 - 独立复核核对了实际 Wolfein IL、尸体索引、补丁时机和 owner、关闭/缺失路径、设置持久化接线及 Iris 宿主。复核发现文本行高原先用了 Verse 的字体度量，改为与 Iris 原生标签一致的字体、样式和宽度后再次复核通过。
 - 本机构建暂存零警告、零错误。离线夹具用真实 Wolfein DLL（MVID `ed8272bf-2bfd-4709-b298-e6e418b49dff`）和 Harmony，确认仅装入本项目 transpiler，非匹配 IL 不修改。对实际打过补丁的方法预置索引与尸体数据，空地图、两具无内含角色的标准/派生尸体、两具有内含角色的尸体，返回分别为 `0 / 0 / 2`。
-- 开关默认关，重启生效。普通新图增加首具尸体的直接查询已经验证。实际菜单、存盘重启、自动调度和表情、已有尸体的读档、补给站进图/接近提示/入队仍待实机。关闭后重启应恢复原扫描路径。未减少 tick 次数，也未测得实际耗时。
+- 开关默认关，重启生效。普通新图的首具尸体查询、定期调度、表情状态写入及首次有效批次后停止均已验证。实际菜单、尸体画面、已有尸体的读档、补给站进图/接近提示/入队仍待实机。关闭后重启应恢复原扫描路径。未减少 tick 次数，也未测得实际耗时。
 
 ## WF-02 全部扩散后跳过麻醉雾扫描
 
