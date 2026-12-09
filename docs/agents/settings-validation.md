@@ -33,3 +33,9 @@
 - 点击右上原生关闭钮后窗口退出，Scribe 正常写入唯一的非默认项 `harAddonOffsetLookup=True`。当次仍未安装补丁，重启行为沿用此前的实机验收。
 
 隔离进程正常退出，无存档，正式 `ModsConfig.xml` 和 `Player.log` 的 SHA-256 不变，临时文件已清理。图形运行刷新了 Steam 已有 Vulkan 着色器缓存，未手工更改或恢复该缓存。这次验证主菜单的实际控件事件处理，不涵盖物理鼠标、存档内点击或其它缩放。
+
+## 只加载 HAR 时隐藏 Ancot 分组
+
+另在同版 1.7 隔离进程只加载 Core、Harmony、HAR、IrisMenus、本 Mod 和观察器。临时配置预置 `ancotAddonRegenerationLookup=true`，用于模拟先前已开启。本轮未用菜单写初始配置，也未加载 Ancot 主程序集或 HAR 伴生程序集。
+
+用真实注册的 IrisMenus 项解析入口并构建原生页面，只得到一个 HAR 标题和三个 `UiSwitch`，没有 Ancot 标题、设置行或控件。当前的 Ancot 设置值仍为真，HAR 三项仍为默认关闭，AC-03 未注册。调用实际 `MenuPage.Save` 后，原生 Scribe 重写文件，预置注释被移除，唯一非默认设置仍是 `ancotAddonRegenerationLookup=True`。本轮只验缺依赖时的原生页面构建和真实保存，不渲染、不执行 GUI 输入或重启。隔离进程退出 0，无存档，正式配置和日志 SHA-256 不变，临时副本已清理。
