@@ -17,6 +17,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool harLoaded;
     private bool harAddonPatchUnavailable;
     private bool harRacePatchUnavailable;
+    private bool facialAnimationLoaded;
+    private bool facialFramePatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -28,7 +30,7 @@ public sealed class NanasPerformanceMod : Mod
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
-                harAddonPatchUnavailable, harRacePatchUnavailable)));
+                harAddonPatchUnavailable, harRacePatchUnavailable, facialAnimationLoaded, facialFramePatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -56,6 +58,11 @@ public sealed class NanasPerformanceMod : Mod
         harLoaded = har != null;
         harAddonPatchUnavailable = harLoaded && settings.HarAddonOffsetLookup && !HarAddonOffsetLookup.TryInstall(har);
         harRacePatchUnavailable = harLoaded && settings.HarRaceLookup && !HarRaceLookup.TryInstall(har);
+
+        var facialAnimation = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, FacialFrameLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        facialAnimationLoaded = facialAnimation != null;
+        facialFramePatchUnavailable = facialAnimationLoaded && settings.FacialFrameLookup && !FacialFrameLookup.TryInstall(facialAnimation);
     }
 }
 
@@ -66,6 +73,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool KiiroCycleLookup;
     internal bool HarAddonOffsetLookup;
     internal bool HarRaceLookup;
+    internal bool FacialFrameLookup;
 
     public override void ExposeData()
     {
@@ -74,6 +82,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
         Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
         Scribe_Values.Look(ref HarRaceLookup, "harRaceLookup", false);
+        Scribe_Values.Look(ref FacialFrameLookup, "facialFrameLookup", false);
     }
 }
 

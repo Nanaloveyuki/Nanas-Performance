@@ -16,6 +16,9 @@
   <NanasPerformance_HarAddonOffsetLookupDetails>绘制耳朵、尾巴等种族外观部件时，少用一些临时内存。</NanasPerformance_HarAddonOffsetLookupDetails>
   <NanasPerformance_HarRaceLookup>减轻种族饮食检查开销</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>角色寻找食物时，检查种族饮食限制会少用一些临时内存。</NanasPerformance_HarRaceLookupDetails>
+  <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
+  <NanasPerformance_FacialFrameLookup>减轻表情动画开销</NanasPerformance_FacialFrameLookup>
+  <NanasPerformance_FacialFrameLookupDetails>绘制角色表情时少用一些临时内存，保留原来的表情效果。</NanasPerformance_FacialFrameLookupDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
 </LanguageData>

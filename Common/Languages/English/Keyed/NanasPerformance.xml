@@ -16,6 +16,9 @@
   <NanasPerformance_HarAddonOffsetLookupDetails>Uses less temporary memory when drawing ears, tails, and other race-specific features.</NanasPerformance_HarAddonOffsetLookupDetails>
   <NanasPerformance_HarRaceLookup>Reduce racial food check overhead</NanasPerformance_HarRaceLookup>
   <NanasPerformance_HarRaceLookupDetails>Uses less temporary memory to check racial food restrictions when characters look for food.</NanasPerformance_HarRaceLookupDetails>
+  <NanasPerformance_FacialAnimation>Facial Animation</NanasPerformance_FacialAnimation>
+  <NanasPerformance_FacialFrameLookup>Reduce facial animation overhead</NanasPerformance_FacialFrameLookup>
+  <NanasPerformance_FacialFrameLookupDetails>Uses less temporary memory when drawing facial expressions. Expressions stay the same.</NanasPerformance_FacialFrameLookupDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
 </LanguageData>

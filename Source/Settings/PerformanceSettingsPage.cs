@@ -20,15 +20,16 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow kiiroAnimation;
     private readonly OptionRow harAddon;
     private readonly OptionRow harRace;
+    private readonly OptionRow facialAnimation;
     private readonly Action<Rect> drawContent;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
         bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
-        bool harAddonPatchUnavailable, bool harRacePatchUnavailable)
+        bool harAddonPatchUnavailable, bool harRacePatchUnavailable, bool facialAnimationLoaded, bool facialFramePatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded && !harLoaded)
+        if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded)
             return;
 
         this.settings = settings;
@@ -50,6 +51,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             harRace = new OptionRow(ui, null, "NanasPerformance_HarRaceLookup",
                 "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
         }
+        if (facialAnimationLoaded)
+            facialAnimation = new OptionRow(ui, "NanasPerformance_FacialAnimation", "NanasPerformance_FacialFrameLookup",
+                "NanasPerformance_FacialFrameLookupDetails", facialFramePatchUnavailable);
     }
 
     public override void Draw(Rect rect)
@@ -64,7 +68,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
-            + (harAddon?.Measure(width) ?? 0f) + (harRace?.Measure(width) ?? 0f);
+            + (harAddon?.Measure(width) ?? 0f) + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -95,7 +99,12 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             y += harAddon.Height;
         }
         if (harRace != null)
+        {
             harRace.Draw(x, y, width, ref settings.HarRaceLookup);
+            y += harRace.Height;
+        }
+        if (facialAnimation != null)
+            facialAnimation.Draw(x, y, width, ref settings.FacialFrameLookup);
     }
 
     public override void Dispose()
@@ -106,6 +115,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         kiiroAnimation?.Dispose();
         harAddon?.Dispose();
         harRace?.Dispose();
+        facialAnimation?.Dispose();
     }
 
     private sealed class OptionRow : IDisposable
