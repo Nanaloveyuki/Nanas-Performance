@@ -15,25 +15,26 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly UiContext ui;
     private readonly PerformanceSettings settings;
     private readonly UiScrollView scroll;
-    private readonly UiSwitch corpseFaceLookup;
+    private readonly OptionRow wolfein;
+    private readonly OptionRow milira;
     private readonly Action<Rect> drawContent;
-    private readonly string details;
-    private readonly string status;
-    private float detailsHeight;
-    private float statusHeight;
 
-    internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings, bool wolfeinLoaded, bool wolfeinPatchUnavailable)
+    internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
+        bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded)
+        if (!wolfeinLoaded && !miliraLoaded)
             return;
 
         this.settings = settings;
         scroll = new UiScrollView(ui);
-        corpseFaceLookup = new UiSwitch(ui);
         drawContent = DrawContent;
-        details = "NanasPerformance_WolfeinCorpseFaceLookupDetails".Translate();
-        status = (wolfeinPatchUnavailable ? "NanasPerformance_WolfeinPatchUnavailable" : "NanasPerformance_RestartRequired").Translate();
+        if (wolfeinLoaded)
+            wolfein = new OptionRow(ui, "NanasPerformance_WolfeinRace", "NanasPerformance_WolfeinCorpseFaceLookup",
+                "NanasPerformance_WolfeinCorpseFaceLookupDetails", wolfeinPatchUnavailable);
+        if (miliraLoaded)
+            milira = new OptionRow(ui, "NanasPerformance_MiliraRace", "NanasPerformance_MiliraWingLookup",
+                "NanasPerformance_MiliraWingLookupDetails", miliraPatchUnavailable);
     }
 
     public override void Draw(Rect rect)
@@ -47,36 +48,80 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
-        detailsHeight = MeasureWrappedLabel(details, width);
-        statusHeight = MeasureWrappedLabel(status, width);
-        scroll.Draw(rect, 96f * scale + detailsHeight + statusHeight, drawContent);
+        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f);
+        scroll.Draw(rect, height, drawContent);
     }
-
-    private float MeasureWrappedLabel(string text, float width)
-        => Mathf.Max(24f * ui.Scale, GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, text, width).y ?? 0f);
 
     private void DrawContent(Rect rect)
     {
-        float scale = ui.Scale;
-        float x = rect.x + Padding * scale;
-        float width = Mathf.Max(1f, rect.width - 2f * Padding * scale);
-        ui.Label(new Rect(x, rect.y + 8f * scale, width, 28f * scale), "NanasPerformance_WolfeinRace".Translate(), ui.Palette.Muted);
-        settings.WolfeinCorpseFaceLookup = corpseFaceLookup.Draw(new Rect(x, rect.y + 36f * scale, width, 40f * scale),
-            settings.WolfeinCorpseFaceLookup, "NanasPerformance_WolfeinCorpseFaceLookup".Translate(), scale: scale);
-        float detailsY = rect.y + 80f * scale;
-        ui.Label(new Rect(x, detailsY, width, detailsHeight), details, ui.Palette.Ink, TextAnchor.UpperLeft, wrap: true);
-        ui.Label(new Rect(x, detailsY + detailsHeight + 4f * scale, width, statusHeight), status, ui.Palette.Muted,
-            TextAnchor.UpperLeft, wrap: true);
+        float inset = Padding * ui.Scale;
+        float width = Mathf.Max(1f, rect.width - 2f * inset);
+        float x = rect.x + inset;
+        float y = rect.y;
+        if (wolfein != null)
+        {
+            wolfein.Draw(x, y, width, ref settings.WolfeinCorpseFaceLookup);
+            y += wolfein.Height;
+        }
+        if (milira != null)
+            milira.Draw(x, y, width, ref settings.MiliraWingLookup);
     }
 
     public override void Dispose()
     {
-        if (scroll == null)
-            return;
+        scroll?.Dispose();
+        wolfein?.Dispose();
+        milira?.Dispose();
+    }
 
-        scroll.Dispose();
-        ui.Release(corpseFaceLookup.Id);
-        if (ui.IsFocused(corpseFaceLookup.Id))
-            ui.Focus(default);
+    private sealed class OptionRow : IDisposable
+    {
+        private readonly UiContext ui;
+        private readonly UiSwitch toggle;
+        private readonly string title;
+        private readonly string label;
+        private readonly string details;
+        private readonly string status;
+        private float detailsHeight;
+        private float statusHeight;
+        internal float Height => 96f * ui.Scale + detailsHeight + statusHeight;
+
+        internal OptionRow(UiContext ui, string titleKey, string labelKey, string detailsKey, bool unavailable)
+        {
+            this.ui = ui;
+            toggle = new UiSwitch(ui);
+            title = titleKey.Translate();
+            label = labelKey.Translate();
+            details = detailsKey.Translate();
+            status = (unavailable ? "NanasPerformance_PatchUnavailable" : "NanasPerformance_RestartRequired").Translate();
+        }
+
+        internal float Measure(float width)
+        {
+            detailsHeight = MeasureWrappedLabel(details, width);
+            statusHeight = MeasureWrappedLabel(status, width);
+            return Height;
+        }
+
+        private float MeasureWrappedLabel(string text, float width)
+            => Mathf.Max(24f * ui.Scale, GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, text, width).y ?? 0f);
+
+        internal void Draw(float x, float y, float width, ref bool enabled)
+        {
+            float scale = ui.Scale;
+            ui.Label(new Rect(x, y + 8f * scale, width, 28f * scale), title, ui.Palette.Muted);
+            enabled = toggle.Draw(new Rect(x, y + 36f * scale, width, 40f * scale), enabled, label, scale: scale);
+            float detailsY = y + 80f * scale;
+            ui.Label(new Rect(x, detailsY, width, detailsHeight), details, ui.Palette.Ink, TextAnchor.UpperLeft, wrap: true);
+            ui.Label(new Rect(x, detailsY + detailsHeight + 4f * scale, width, statusHeight), status, ui.Palette.Muted,
+                TextAnchor.UpperLeft, wrap: true);
+        }
+
+        public void Dispose()
+        {
+            ui.Release(toggle.Id);
+            if (ui.IsFocused(toggle.Id))
+                ui.Focus(default);
+        }
     }
 }

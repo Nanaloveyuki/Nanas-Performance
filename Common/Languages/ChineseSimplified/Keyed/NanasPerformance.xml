@@ -5,6 +5,9 @@
   <NanasPerformance_NoAvailableOptions>当前启用的模组没有可用的性能选项。</NanasPerformance_NoAvailableOptions>
   <NanasPerformance_WolfeinCorpseFaceLookup>只检查尸体</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>沃芬族更新尸体表情时，只检查地图上的尸体。</NanasPerformance_WolfeinCorpseFaceLookupDetails>
+  <NanasPerformance_MiliraRace>米莉拉</NanasPerformance_MiliraRace>
+  <NanasPerformance_MiliraWingLookup>加快翅膀检查</NanasPerformance_MiliraWingLookup>
+  <NanasPerformance_MiliraWingLookupDetails>判断米莉拉能否飞行时，只检查翅膀，省去逐个检查全身部位的开销。</NanasPerformance_MiliraWingLookupDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
-  <NanasPerformance_WolfeinPatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_WolfeinPatchUnavailable>
+  <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
 </LanguageData>

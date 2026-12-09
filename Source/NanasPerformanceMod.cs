@@ -10,6 +10,8 @@ public sealed class NanasPerformanceMod : Mod
     private readonly PerformanceSettings settings;
     private bool wolfeinLoaded;
     private bool wolfeinPatchUnavailable;
+    private bool miliraLoaded;
+    private bool miliraPatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -18,7 +20,8 @@ public sealed class NanasPerformanceMod : Mod
         MenuRegistry.Register(this, PerformancePageId,
             static () => "NanasPerformance_PerformanceOptions".Translate(), static _ => { }, WriteSettings);
         MenuRegistry.RegisterPresentation(this, PerformancePageId,
-            new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings, wolfeinLoaded, wolfeinPatchUnavailable)));
+            new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
+                wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -30,14 +33,24 @@ public sealed class NanasPerformanceMod : Mod
         wolfeinLoaded = wolfein != null;
         wolfeinPatchUnavailable = wolfeinLoaded && settings.WolfeinCorpseFaceLookup
             && !WolfeinCorpseFaceLookup.TryInstall(wolfein);
+
+        var milira = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, MiliraWingLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        miliraLoaded = milira != null;
+        miliraPatchUnavailable = miliraLoaded && settings.MiliraWingLookup && !MiliraWingLookup.TryInstall(milira);
     }
 }
 
 internal sealed class PerformanceSettings : ModSettings
 {
     internal bool WolfeinCorpseFaceLookup;
+    internal bool MiliraWingLookup;
 
-    public override void ExposeData() => Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
+    public override void ExposeData()
+    {
+        Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
+        Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
+    }
 }
 
 [StaticConstructorOnStartup]
