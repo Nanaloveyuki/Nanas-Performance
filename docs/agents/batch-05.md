@@ -15,7 +15,7 @@
 
 ## KA-01 复用已有耳尾动画周期
 
-**本轮实现结束，独立复核通过，实机待验。** 实现提交 `5d7a5ab`。
+**本轮实现结束，独立复核与隔离启动通过，地图互动待验。** 实现提交 `5d7a5ab`。
 
 `KiiroAnimationCycleState.TryGetCycleTick(Pawn, KiiroAnimatedPart, int, KiiroEarTailAnimationSettingsDef, out int)` 在渲染时按游戏 tick 求动画进度，不是给所有角色每 tick 发动画更新。原普通路径进入 `PartStates.GetOrAdd(key, factory)` 时，每次都新建捕获工厂委托，尽管大部分已有状态不调用工厂。方法入口另有一个早建的 display class，不能把两种分配都算成此切片能省掉的量。
 
@@ -23,7 +23,13 @@
 
 - 真实工坊 DLL、游戏引用和 Harmony 的离线夹具分别启动原版和补丁版两个进程，后者在首次调用前安装。两边各预热 100,000 次，再测 3 组各 200,000 次普通 `None` 热命中。默认 tiering 下每次探测从 `104 B` 降到 `40 B`，省去 `64 B`。入口闭包仍在，吞吐有波动，不能据此声称游戏 FPS 或真实帧耗时改善。
 - 离线对照覆盖首次未命中、左右耳共享/尾巴独立状态、并发回落、互动覆写与到期及清空重建。独立复核检查了命中栈和原锁前的落点，要求拒绝插入点的前置 IL prefix 以及字典开放泛型定义上的补丁，修后通过。夹具确认开放定义元数据的解析，没有实际安装开放泛型 detour。
-- Release 构建与暂存通过，零警告、零错误。未启动游戏。实际 1.7 装载和 owner、菜单可见性和保存、视角移开再返回、揉耳、咬尾、拥抱、中断和互动中存读档仍待实机。下一次实机不要只看站立或移动时有无摆动。
+- Release 构建与暂存通过，零警告、零错误。
+
+### 1.7 隔离启动
+
+在本机 `1.7.5028 rev893` 的临时克隆和独立 profile，只启用 Core、所需前置、Kiiro 主包、动画+、互动、本 Mod 及只读观察器，预置 `kiiroCycleLookup=true`。实物 `Assemblies/KiiroEarTailAnimation.dll` 启动时的 MVID 为 `cbde99f3-8643-4506-a883-14b164fc50bd`。观察到 `Nanaloveyuki.NanasPerformance=NanasPerformance.KiiroCycleLookup.Transpile` 注册在目标方法上。互动包 MVID 与上表对应，Kiiro 主包实际回退到 `1.6/Assemblies/Kiiro.dll`。观察器确认动画目标与开关为真、Wolfein 和 Milira 两状态为假。这验证的是加载筛选进入了正确的分支，未渲染设置页。
+
+实际游戏进程自行退出，原生退出码 0。Core-only 组有两条绮罗武器音效引用警告，未发现程序集或补丁错误。正式配置/日志哈希前后不变，临时副本已清理。菜单可见性和保存、视角移开再返回、揉耳、咬尾、拥抱、中断和互动中存读档仍待实机。下一次实机不要只看站立或移动时有无摆动。
 
 ## 互动侧的兼容边界
 

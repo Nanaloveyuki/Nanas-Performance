@@ -1,6 +1,6 @@
 # P02 · Kiiro 与 Miho 工坊调查
 
-本批只读核对两个种族主包，并未调查附属实现或测得性能收益。两个候选都先留待复核。Kiiro 的收益取决于常用存档中实际命中早退的人数，Miho 首先要确认 1.7 能加载其 1.6 回退内容及目标补丁。
+本批只核两个种族主包，后续补了 1.7 隔离启动和 MonoTail 组件变更的离线对照，未测实机收益。Kiiro 的候选仍取决于常用存档中实际命中早退的人数。Miho 已确认在测试配置启动并注册目标补丁，但不移除全局组件查询。
 
 ## 生效内容与证据
 
@@ -8,8 +8,8 @@
 
 | 工坊包 | package ID | 当前证据 |
 | --- | --- | --- |
-| `2988200143` Kiiro Race | `Ancot.KiiroRace` | 依赖 HAR、Ancot Library。About 声明 1.7，存在 1.7 DLL，但 `LoadFolders.xml` 缺 `v1.7`。默认加载根及 1.6，带 DLC 和 Milira 条件目录。既往 1.7 日志列为启用，未证明具体 DLL。 |
-| `2816826107` Miho Race | `miho.fortifiedoutremer` | About 列到 1.6，没有 1.7 目录。原始加载器可回退到 1.6 和 `Cont`，另有条件目录。未找到当前运行时的主包与 DLL 生效证据。 |
+| `2988200143` Kiiro Race | `Ancot.KiiroRace` | 依赖 HAR、Ancot Library。About 声明 1.7，存在 1.7 DLL，但 `LoadFolders.xml` 缺 `v1.7`。[耳尾动画隔离启动](batch-05.md#17-隔离启动)实际加载 `1.6/Assemblies/Kiiro.dll`，MVID `3c3b4e6d-20aa-4d3e-a53a-7225f86fe220`。 |
+| `2816826107` Miho Race | `miho.fortifiedoutremer` | About 列到 1.6，没有 1.7 目录。默认回退的 `1.6` 和 `Cont` 之外另有条件目录，隔离启动在 1.7 实际加载了 `1.6/Assemblies/MonoTail.dll`。 |
 
 | DLL 相对路径 | SHA-256 |
 | --- | --- |
@@ -25,6 +25,10 @@
 
 ## MH-01 无追踪弹消费者时跳过全局弹体查找
 
-**待确认 1.7 启用及消费者。** `Monotail.Harmony_m.Patches.PatchProjectileTick.Prefix` 补在 `Verse.Projectile.Tick()`，owner 为 `Amnabi.ExplosionFaction`。有活着的 Thing 目标时，每次 Tick 查 `Comp_HomingProjectile`，即使该弹体没有此组件。主包 1.6 的基础与条件 XML 没找到这个组件的声明。两个带 Homing 名称的定义（`Defs/WeaponDefs/WeaponBuilding.xml` 和 `Defs/BioDesu/Races_Mechanoids_ExtraHeavyAdvanced.xml`）是另一个 `MihoLib.Projectile_Homing_Explosive` 实现，不可用名称判断消费者。主包的 `MihoOptimization.dll` 已处理部分装备事件与健康状态开销，不重复排期。
+**全局查找搁置。** `Monotail.Harmony_m.Patches.PatchProjectileTick.Prefix` 补在 `Verse.Projectile.Tick()`，owner 为 `Amnabi.ExplosionFaction`。它先要求当前目标为未销毁的 Thing，才调用 `ThingCompUtility.TryGetComp<Comp_HomingProjectile>()`。本机 1.7 已有空组件快速返回、少量组件直接判型和现有类型索引。主包 XML 没找到这个组件的声明，但两个名字含 Homing 的定义（`Defs/WeaponDefs/WeaponBuilding.xml`、`Defs/BioDesu/Races_Mechanoids_ExtraHeavyAdvanced.xml`）走另一套 `MihoLib.Projectile_Homing_Explosive`，不可用名称判断消费者。主包的 `MihoOptimization.dll` 已处理部分装备事件与健康状态开销，不重复排期。
 
-先在 1.7 里核实真实加载的 MonoTail、Harmony 版本及生效的前置。该包还随 1.6 DLL 带入 Harmony 2.3.3.0，与本项目依赖的 1.7 工坊 Harmony 3 不同。不要改工坊来使它能加载。仅在实际加载内容、动态添加路径及第三方消费者都查清且确为零时，考虑用独立重启开关撤掉这一处前置，保留同 owner 的 Explosion、Launch 和其他补丁。若消费者契约不闭合，保留上游。验证普通弹（地格和 Thing 两类目标）、MihoLib 追踪弹及真实有此组件的弹体，性能只看确实能省去的查找。
+独立 profile 在同版本 1.7 临时克隆只启用 Core、Royalty、Ideology、Biotech、Harmony、HAR、Miho 和只读观察器。观测到 `MonoTail.dll` 回退路径及 MVID `bb7bd672-93d4-4dd5-a49d-f1d5d47b1163`，`Projectile.Tick` 上确有该 owner 和 Prefix。AppDomain 只见来自独立 Harmony 工坊包的 `1.7/Assemblies/0Harmony.dll`，观察器版本标识 `3.0.0.0-rc.7`，MVID `7ec20599-2910-4cca-b346-44091a38c5c2`。没有删改 Miho 自带的 Harmony 2.3.3.0。实际进程自行退出，原生退出码 0，捕获日志未见 Def 或程序集失败。正式配置与日志哈希前后不变，临时副本已清理。未进图，不外推到其它载入顺序。
+
+真实 `MonoTail.Comp_HomingProjectile` 离线对照确认，Def 始终没有声明组件时，运行中的 `AllComps` 添加、移除、派生组件仍会改变查询，`InitializeComps` 也会重建对象。Launch 时的扩展、缓存结果或现有字段不能作 Tick 的永久门槛。没有找到能安全去掉普通弹短查询的改法，不添加全局开关或撤掉现有前置。
+
+**更窄的备选，须先找到真实消费者。** 目标格移动且确有 MonoTail 组件时，原方法在判断重算时机前每次查同一组 `Projectile` 的三个固定字段。独立离线测到两份实际 Harmony 的 `AccessTools.Field` 在这个固定字段查找中约 `24 B/次`，不代表整个前置或游戏收益。若常用组合确有此组件，可考虑只在安装时绑定这三枚字段，保留组件查询、原计数器、`lastCell` 和原读写时机。验证应覆盖不同重算间隔、目标未移动/多次移动/销毁、射出后增删组件及存读档。不要合并轨迹算法改动或砍掉正路径。
