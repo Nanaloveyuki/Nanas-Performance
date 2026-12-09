@@ -4,6 +4,8 @@
 
 工坊 `2988801276`，package ID `Ancot.AncotLibrary`。没有 `v1.7` 加载条目，沿用已实测的 1.6 回退。主 `AncotLibrary.dll` MVID `c7a43f47-8b98-482e-b74a-1ffb025dd8f1`，SHA-256 `be99d57ab53e91b52efcbd06e283fc2e935a9dafbfca8086c4b1bb5f093398d1`。本批目标 `1.6/Assemblies/AncotLibraryHar.dll` MVID `db46fab6-1f1c-4d8d-bc5f-f144134aa03f`，SHA-256 `caacf4823494e0273a50618e6940a5398845315e3704a35b46392321a7ff8cd1`。HAR 的实际 1.7 签名与指纹见 [P07](batch-07.md)。
 
+HA-01 图形场景也实际加载了上述 1.6 伴生程序集，并在 `AlienComp.CompRenderNodes` 看到 owner `Ancot.AncotPatch_AncotLibraryPatchHarSetUp`。该场景尚未安装 AC-03。
+
 ## AC-03 直接转发原图层重建
 
 **可实施。** Ancot 在 HAR 已加载时为 `AlienComp.CompRenderNodes()` 注册后置。恢复 Boss 外观的部分有条件，随后 `RegenerateAppearance(pawn)` 对普通角色也逐个检查种族与通用附加图层。它调用 `CallRegenerateAddonGraphic`，每项重新查找同一个私有 HAR 方法，再建四元素 `object[]`、装箱参数、通过 `Invoke` 调用，成功后写回 `sharedIndex`。
