@@ -1,4 +1,4 @@
-# Nanas-Performance
+# Nana's Performance
 
 面向 RimWorld 的工坊模组性能补丁集。优先减少空转轮询、未启用功能的前置库开销和高频路径里的重复工作。保持原有玩法，涉及可见行为变化的修正另行排期。设置页全部采用 IrisMenus 原生样式和控件。
 
@@ -8,7 +8,7 @@
 
 ## 本地构建
 
-用 .NET 10 SDK 和 Python 3.9 或更新版本构建。游戏内需先启用 Harmony 和 IrisMenus，再启用 Nanas Performance。
+用 .NET 10 SDK 和 Python 3.9 或更新版本构建。游戏内需先启用 Harmony 和 IrisMenus，再启用 Nana's Performance。
 
 ```sh
 bash scripts/deploy.sh --build-only

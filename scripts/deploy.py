@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and stage Nanas Performance, optionally updating its local installation."""
+"""Build and stage Nana's Performance, optionally updating its local installation."""
 
 import argparse
 import os
