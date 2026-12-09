@@ -24,7 +24,7 @@ bash scripts/deploy.sh --build-only
 
 - [接手入口](docs/agents/handoff.md)记录当前状态、下一张任务和后续批次。
 - [首批工坊调查](docs/agents/batch-01.md)记录可复核证据、候选优化和验证场景。
-- [第二批工坊调查](docs/agents/batch-02.md)记录 Kiiro 和 Miho 的待复核候选。
+- [第二批工坊调查](docs/agents/batch-02.md)记录 Kiiro 和 Miho 的候选、量级和搁置原因。
 - [第三批工坊调查](docs/agents/batch-03.md)记录 Milira Always Fly 暂缓的清理热点。
 - [Facial Animation 记录](docs/agents/batch-10.md)包含分配对照与沃芬地图、肖像验收。
 - [工程与设置方案](docs/adr/0001-architecture.md)说明工程、IrisMenus、补丁和部署决策。
