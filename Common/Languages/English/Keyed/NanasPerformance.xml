@@ -28,6 +28,8 @@
   <NanasPerformance_FacialFrameLookupDetails>Uses less temporary memory when drawing facial expressions. Expressions stay the same.</NanasPerformance_FacialFrameLookupDetails>
   <NanasPerformance_FacialThoughtMatchLookup>Reduce thought-based expression overhead</NanasPerformance_FacialThoughtMatchLookup>
   <NanasPerformance_FacialThoughtMatchLookupDetails>Uses less temporary memory when checking whether a character’s thoughts trigger a facial expression.</NanasPerformance_FacialThoughtMatchLookupDetails>
+  <NanasPerformance_FacialAnimationInitLookup>Reduce facial animation setup overhead</NanasPerformance_FacialAnimationInitLookup>
+  <NanasPerformance_FacialAnimationInitLookupDetails>Uses less temporary memory when a character’s facial animations are first prepared.</NanasPerformance_FacialAnimationInitLookupDetails>
   <NanasPerformance_AncotLibrary>Ancot Library</NanasPerformance_AncotLibrary>
   <NanasPerformance_AncotAddonRegenerationLookup>Reduce body addon rebuild overhead</NanasPerformance_AncotAddonRegenerationLookup>
   <NanasPerformance_AncotAddonRegenerationLookupDetails>Uses less temporary memory when rebuilding ears, tails, and other race-specific graphics.</NanasPerformance_AncotAddonRegenerationLookupDetails>

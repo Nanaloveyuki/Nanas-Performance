@@ -25,6 +25,7 @@ public sealed class NanasPerformanceMod : Mod
     private bool facialAnimationLoaded;
     private bool facialFramePatchUnavailable;
     private bool facialThoughtMatchPatchUnavailable;
+    private bool facialAnimationInitPatchUnavailable;
     private bool ancotHarLoaded;
     private bool ancotAddonRegenerationPatchUnavailable;
 
@@ -41,7 +42,7 @@ public sealed class NanasPerformanceMod : Mod
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
                 harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
-                facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable,
+                facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable, facialAnimationInitPatchUnavailable,
                 ancotHarLoaded, ancotAddonRegenerationPatchUnavailable)));
     }
 
@@ -92,6 +93,8 @@ public sealed class NanasPerformanceMod : Mod
         facialFramePatchUnavailable = facialAnimationLoaded && settings.FacialFrameLookup && !FacialFrameLookup.TryInstall(facialAnimation);
         facialThoughtMatchPatchUnavailable = facialAnimationLoaded && settings.FacialThoughtMatchLookup
             && !FacialThoughtMatchLookup.TryInstall(facialAnimation);
+        facialAnimationInitPatchUnavailable = facialAnimationLoaded && settings.FacialAnimationInitLookup
+            && !FacialAnimationInitLookup.TryInstall(facialAnimation);
     }
 }
 
@@ -107,6 +110,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool HarConditionalAddonLookup;
     internal bool FacialFrameLookup;
     internal bool FacialThoughtMatchLookup;
+    internal bool FacialAnimationInitLookup;
     internal bool AncotAddonRegenerationLookup;
 
     public override void ExposeData()
@@ -121,6 +125,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref HarConditionalAddonLookup, "harConditionalAddonLookup", false);
         Scribe_Values.Look(ref FacialFrameLookup, "facialFrameLookup", false);
         Scribe_Values.Look(ref FacialThoughtMatchLookup, "facialThoughtMatchLookup", false);
+        Scribe_Values.Look(ref FacialAnimationInitLookup, "facialAnimationInitLookup", false);
         Scribe_Values.Look(ref AncotAddonRegenerationLookup, "ancotAddonRegenerationLookup", false);
     }
 }
