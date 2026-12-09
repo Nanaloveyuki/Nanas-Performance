@@ -22,6 +22,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow harAddonVisibility;
     private readonly OptionRow harRace;
     private readonly OptionRow facialAnimation;
+    private readonly OptionRow facialThoughtMatch;
     private readonly OptionRow ancotAddonRegeneration;
     private readonly Action<Rect> drawContent;
 
@@ -29,7 +30,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
         bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
         bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
-        bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
+        bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool facialThoughtMatchPatchUnavailable,
+        bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
     {
         this.ui = ui;
         if (!wolfeinLoaded && !miliraLoaded && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded && !ancotHarLoaded)
@@ -57,8 +59,12 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
                 "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
         }
         if (facialAnimationLoaded)
+        {
             facialAnimation = new OptionRow(ui, "NanasPerformance_FacialAnimation", "NanasPerformance_FacialFrameLookup",
                 "NanasPerformance_FacialFrameLookupDetails", facialFramePatchUnavailable);
+            facialThoughtMatch = new OptionRow(ui, null, "NanasPerformance_FacialThoughtMatchLookup",
+                "NanasPerformance_FacialThoughtMatchLookupDetails", facialThoughtMatchPatchUnavailable);
+        }
         if (ancotHarLoaded)
             ancotAddonRegeneration = new OptionRow(ui, "NanasPerformance_AncotLibrary", "NanasPerformance_AncotAddonRegenerationLookup",
                 "NanasPerformance_AncotAddonRegenerationLookupDetails", ancotAddonRegenerationPatchUnavailable);
@@ -77,7 +83,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
             + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
-            + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f) + (ancotAddonRegeneration?.Measure(width) ?? 0f);
+            + (harRace?.Measure(width) ?? 0f) + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
+            + (ancotAddonRegeneration?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -121,6 +128,8 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         {
             facialAnimation.Draw(x, y, width, ref settings.FacialFrameLookup);
             y += facialAnimation.Height;
+            facialThoughtMatch.Draw(x, y, width, ref settings.FacialThoughtMatchLookup);
+            y += facialThoughtMatch.Height;
         }
         if (ancotAddonRegeneration != null)
             ancotAddonRegeneration.Draw(x, y, width, ref settings.AncotAddonRegenerationLookup);
@@ -136,6 +145,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         harAddonVisibility?.Dispose();
         harRace?.Dispose();
         facialAnimation?.Dispose();
+        facialThoughtMatch?.Dispose();
         ancotAddonRegeneration?.Dispose();
     }
 
