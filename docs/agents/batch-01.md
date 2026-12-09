@@ -69,9 +69,11 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## AC-01 普通武器伤害路径的空回调
 
-**待复核，优先服务公共热路，不先撤钩子。** `Ancot_Pawn_HealthTracker_PreApplyDamage_Patch.Prefix` 由 `Ancot.AncotPatch_AncotLibraryPatchSetUp` 安装，每次受伤对当前主武器的 `AllComps` 逐个调用 `ThingComp.PostPreApplyDamage(ref DamageInfo, out bool)`。游戏基类仍写 `absorbed = false`。`Milira_Glaive` 在 `Defs/ThingDefs_Misc/Milira_SpaceMelee.xml` 带 `CompProperties_Block`，是真实消费者。其他包也可能覆写或用 Harmony 改基类，不能用 Milira 是否启用当判据。
+**搁置。** `Ancot_Pawn_HealthTracker_PreApplyDamage_Patch.Prefix(Pawn_HealthTracker, DamageInfo, ref bool)` 由 `Ancot.AncotPatch_AncotLibraryPatchSetUp` 安装，每次受伤对当前主武器的 `AllComps` 逐个虚调 `ThingComp.PostPreApplyDamage(ref DamageInfo, out bool)`。前置按值接收 `DamageInfo`，各组件共享它的局部副本。空列表或无主武器保留输入的 `absorbed`，调用游戏基类才会写 `false`，任何组件写 `true` 就短路。`Milira_Glaive` 在 `Defs/ThingDefs_Misc/Milira_SpaceMelee.xml` 带 `CompProperties_Block`，是真实消费者。
 
-先核实已加载 comp 类型、基类和目标的 `GetPatchInfo`，只考虑给全都是未改基类实现的普通武器做快路。保持 `absorbed` 写入及与已有前置的顺序、`DamageInfo` 引用传递、当前主武器、comp 顺序和格挡短路，不用每 comp 查字典替换本就廉价的虚调用。拿不到等价且能消除整个常规遍历的快路就搁置。若实现则单独重启开关，对照常规武器、格挡长柄刀和确有回调的第三方武器。
+两份工坊 DLL 与实际 1.7 游戏引用的离线夹具直接调用整个前置，不含 Harmony wrapper 或实际伤害。常规 1–4 个组件约 `25–46 ns/次`，8 个约 `47–54 ns/次`，16 个约 `73–84 ns/次`，均无分配。只是 .NET 10 量级，未获得实际战斗收益。
+
+夹具复现了保持数量和最后一项不变、替换前部组件后，现成组件类型索引因未失效而漏报。原前置扫描实际列表，仍让后一个格挡组件读到前一个更新过的局部 `DamageInfo`，格挡后不调用余项。换主武器后立即改查新列表。另给基类回调装测试前置后，两份 Ancot DLL 均观察到该格挡，证明没覆写的组件也可能有第三方行为。现有索引不能准确判定无消费者，再扫一遍或按组件做反射和哈希查找也不值回票，不添加补丁或设置。
 
 ## AC-02 运输器速度扩展的缺失路径
 
