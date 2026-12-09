@@ -2,6 +2,18 @@
 
 本批仅审三个工坊包。初始证据来自 2026-12-09 本地工坊元数据、Def 和选定 DLL。Wolfein 的 **WF-01**、Milira 的 **MI-01** 本轮实现均已结束并通过独立复核，未测得实机收益。暂不为优化 Ancot 关闭公用钩子。
 
+## 1.7 隔离启动验证
+
+本机 `1.7.5028 rev893` 的临时完整复制和独立配置目录成功启动。用 `-Headless -QuitAfterBoot -NoFileLog -NoCrashDialog`、绝对 `-savedatafolder` 和明确的 `-mod` 列表，从克隆目录启动。只启用 Core、Royalty、Biotech、Harmony、IrisMenus、HAR、Ancot、Milira、Wolfein、本 Mod 和一次性只读观察器，预置两个开关打开。保留克隆根的原 `steam_appid.txt` 并核对实际进程路径，避免 Steam 把测试转回正式安装。 [Steamworks 启动约定](https://partner.steamgames.com/doc/api/steam_api#SteamAPI_RestartAppIfNecessary)
+
+| 启动观察 | 结果 |
+| --- | --- |
+| WF-01 目标与 owner | `owner=True`，实际 `Mods/Wolfein/1.7/Assemblies/Wolfein.dll`，MVID `ed8272bf-2bfd-4709-b298-e6e418b49dff`。 |
+| MI-01 目标与 owner | 成功日志与 `owner=True`，实际 `Mods/Milira/1.6/Assemblies/Milira.dll`，MVID `64705d78-2ee0-434c-95d0-27029d80072f`。证明此次在 1.7 实际使用 1.6 回退。 |
+| 边界 | Harmony 3.0.4.0 的 Waylith 方法体提供者已启用。游戏启动后自行退出。正式配置与 `Player.log` 的 SHA-256 前后相同，临时副本、独立配置、探针与日志已清理。 |
+
+这里只确认引擎启动、已激活的包、开关值成功读取与补丁注册。没有进入地图、验证设置保存与交互、对照存读档或测实机收益，也不代表使用其他模组组合时一定安装成功。
+
 ## 工坊身份与生效内容
 
 下表路径相对于 `/mnt/e/Apps/Steam/steamapps/workshop/content/294100`。身份和依赖见各包的 `About/About.xml`，载入条件见同目录下的 `LoadFolders.xml`。工坊落盘不能证明当前启用。
@@ -26,7 +38,7 @@
 
 ## WF-01 尸体表情使用尸体索引
 
-**本轮实现结束，独立复核通过，实机待验。** 实现提交为 `5439ade`。`Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。原方法枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
+**本轮实现结束，独立复核与隔离启动通过，地图行为待验。** 实现提交为 `5439ade`。`Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。原方法枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
 
 Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `ThingsInGroup(ThingRequestGroup.Corpse)`，匹配失败保留原行为。该列表按 `Corpse` 可赋值类型收录尸体，包含派生类。保留 `Corpse { InnerPawn != null }`、原表情调用和计数，以及首次发现有效尸体批次后停止的行为。不改为仅补给站地图执行。两个索引的遍历顺序可能不同，已核的 Facial Animation 设置只写个体自身、不用共享随机数。第三方若改尸体索引契约或引入依赖跨尸体顺序的副作用，需按实际组合复核。
 
@@ -46,7 +58,7 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 
 ## MI-01 复用翅膀部位索引
 
-**本轮实现结束，独立复核通过，实机待验。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
+**本轮实现结束，独立复核与隔离启动通过，地图行为待验。** 实现提交 `c352824`。`CompFlightControl.CompTick()` 可经 `CanFly` 调 `HasBodyPart`，但每次调用受模式、饥饿等条件限制。任务通知也可能到达这条路径。两个已核 payload 的 getter 与捕获谓词指令形状相同，原实现使用闭包和 `BodyDef.AllParts` 查翼部位。两套 `Defs/BodyDefs/Bodies_Milira.xml` 的 `Milira_Body` 都有 81 个部位记录，其中两条为 `Milira_Wing`。不能只取第一条，也不把这条路径算成所有 pawn 每 tick。
 
 复用 RimWorld 1.7 的 `BodyDef.GetPartsWithDef` 索引，它按原顺序取出全部匹配记录、随原生 `ClearCachedData` 清除，无须另造缓存或重载钩子。不缓存 `CanFly` 或缺翼结果，仍按序实时调用 `HediffSet.PartIsMissing`。任一匹配翼缺失时返回假，全部匹配翼存在或没有匹配部位时返回真。空的部位 Def 保留原方法。实际运行时从已加载包判定目标，以 getter、谓词和相关回调的真实签名与补丁状态为准。已审阅的 FMPO 兼容模块改的是光照燃料容器相关路径，旧日志本身不证明飞行 getter 有冲突。默认关闭，重启生效。对照单翼缺失、恢复、无匹配部位、三种飞行模式、饥饿和飞行耗食、存读档。静态工作量是从扫描全身体部位改为查匹配部位，不能当作实测耗时。
 
