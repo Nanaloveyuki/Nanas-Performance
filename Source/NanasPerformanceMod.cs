@@ -12,6 +12,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool wolfeinPatchUnavailable;
     private bool miliraLoaded;
     private bool miliraPatchUnavailable;
+    private bool sarielLoaded;
+    private bool sarielShieldPatchUnavailable;
     private bool kiiroAnimationLoaded;
     private bool kiiroAnimationPatchUnavailable;
     private bool harLoaded;
@@ -35,6 +37,7 @@ public sealed class NanasPerformanceMod : Mod
         MenuRegistry.RegisterPresentation(this, PerformancePageId,
             new MenuPresentation(ui => new PerformanceSettingsPage(ui, settings,
                 wolfeinLoaded, wolfeinPatchUnavailable, miliraLoaded, miliraPatchUnavailable,
+                sarielLoaded, sarielShieldPatchUnavailable,
                 kiiroAnimationLoaded, kiiroAnimationPatchUnavailable, harLoaded,
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
                 harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
@@ -56,6 +59,11 @@ public sealed class NanasPerformanceMod : Mod
             string.Equals(mod.PackageIdPlayerFacing, MiliraWingLookup.PackageId, StringComparison.OrdinalIgnoreCase));
         miliraLoaded = milira != null;
         miliraPatchUnavailable = miliraLoaded && settings.MiliraWingLookup && !MiliraWingLookup.TryInstall(milira);
+
+        var imperium = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, SarielShieldLookup.PackageId, StringComparison.OrdinalIgnoreCase));
+        sarielLoaded = imperium != null && SarielShieldLookup.HasPayload(imperium);
+        sarielShieldPatchUnavailable = sarielLoaded && settings.SarielShieldLookup && !SarielShieldLookup.TryInstall(imperium);
 
         var kiiroAnimation = LoadedModManager.RunningModsListForReading.Find(mod =>
             string.Equals(mod.PackageIdPlayerFacing, KiiroCycleLookup.PackageId, StringComparison.OrdinalIgnoreCase));
@@ -91,6 +99,7 @@ internal sealed class PerformanceSettings : ModSettings
 {
     internal bool WolfeinCorpseFaceLookup;
     internal bool MiliraWingLookup;
+    internal bool SarielShieldLookup;
     internal bool KiiroCycleLookup;
     internal bool HarAddonOffsetLookup;
     internal bool HarAddonVisibilityLookup;
@@ -104,6 +113,7 @@ internal sealed class PerformanceSettings : ModSettings
     {
         Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
+        Scribe_Values.Look(ref SarielShieldLookup, "sarielShieldLookup", false);
         Scribe_Values.Look(ref KiiroCycleLookup, "kiiroCycleLookup", false);
         Scribe_Values.Look(ref HarAddonOffsetLookup, "harAddonOffsetLookup", false);
         Scribe_Values.Look(ref HarAddonVisibilityLookup, "harAddonVisibilityLookup", false);

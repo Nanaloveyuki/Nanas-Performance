@@ -8,6 +8,9 @@
   <NanasPerformance_MiliraRace>米莉拉</NanasPerformance_MiliraRace>
   <NanasPerformance_MiliraWingLookup>加快翅膀检查</NanasPerformance_MiliraWingLookup>
   <NanasPerformance_MiliraWingLookupDetails>判断米莉拉能否飞行时，只检查翅膀，省去逐个检查全身部位的开销。</NanasPerformance_MiliraWingLookupDetails>
+  <NanasPerformance_MiliraImperium>米莉拉帝国</NanasPerformance_MiliraImperium>
+  <NanasPerformance_SarielShieldLookup>减轻鲜血护盾检查开销</NanasPerformance_SarielShieldLookup>
+  <NanasPerformance_SarielShieldLookupDetails>没有鲜血护盾的角色受伤时，检查护盾会少用一些临时内存。</NanasPerformance_SarielShieldLookupDetails>
   <NanasPerformance_KiiroEarTailAnimation>绮罗耳尾动画+</NanasPerformance_KiiroEarTailAnimation>
   <NanasPerformance_KiiroCycleLookup>减轻耳尾动画开销</NanasPerformance_KiiroCycleLookup>
   <NanasPerformance_KiiroCycleLookupDetails>绘制绮罗的耳尾动画时，减少查找已有动画状态的开销，保留原来的动画节奏。</NanasPerformance_KiiroCycleLookupDetails>

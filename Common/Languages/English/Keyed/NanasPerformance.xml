@@ -8,6 +8,9 @@
   <NanasPerformance_MiliraRace>Milira Race</NanasPerformance_MiliraRace>
   <NanasPerformance_MiliraWingLookup>Faster wing checks</NanasPerformance_MiliraWingLookup>
   <NanasPerformance_MiliraWingLookupDetails>When a Milira checks whether they can fly, the game checks their wings directly instead of scanning every body part.</NanasPerformance_MiliraWingLookupDetails>
+  <NanasPerformance_MiliraImperium>Milira Imperium</NanasPerformance_MiliraImperium>
+  <NanasPerformance_SarielShieldLookup>Reduce Blood shield check overhead</NanasPerformance_SarielShieldLookup>
+  <NanasPerformance_SarielShieldLookupDetails>Uses less temporary memory when characters without a Blood shield take damage.</NanasPerformance_SarielShieldLookupDetails>
   <NanasPerformance_KiiroEarTailAnimation>Kiiro Ear and Tail Animation+</NanasPerformance_KiiroEarTailAnimation>
   <NanasPerformance_KiiroCycleLookup>Reduce ear and tail animation overhead</NanasPerformance_KiiroCycleLookup>
   <NanasPerformance_KiiroCycleLookupDetails>Reduces repeated work when drawing Kiiro ears and tails. Animation timing stays the same.</NanasPerformance_KiiroCycleLookupDetails>
