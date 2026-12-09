@@ -1,6 +1,6 @@
 # P01 · Wolfein、Milira 与 Ancot 工坊调查
 
-本批仅审三个工坊包。结论来自 2026-12-09 本地工坊元数据、Def 和选定 DLL 的只读静态核对，没有运行对照或收益数据。建议先做 **WF-01**，它只把一次全图枚举改成现成索引，且 1.7 加载规则明确。再复核 **MI-01**，暂不为优化 Ancot 关闭公用钩子。
+本批仅审三个工坊包。初始证据来自 2026-12-09 本地工坊元数据、Def 和选定 DLL。Wolfein 的 **WF-01** 本轮实现已结束并通过独立复核，未测得实机收益。下一步复核 **MI-01**，暂不为优化 Ancot 关闭公用钩子。
 
 ## 工坊身份与生效内容
 
@@ -26,11 +26,13 @@
 
 ## WF-01 尸体表情使用尸体索引
 
-**可派工，首个优化切片。** `Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。`RefreshCorpseFaces()` 最初枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
+**本轮实现结束，独立复核通过，实机待验。** 实现提交为 `5439ade`。`Wolfein.MapComponent_SupplyStationMedic` 由 `Verse.Map.FillComponents` 加到各地图，不限补给站。`FinalizeInit` 调用 `RefreshCorpseFaces()`，之后 `MapComponentTick` 在 `corpseFacesApplied == false` 时每 60 tick 调用一次。原方法枚举 `map.listerThings.AllThings`，以有效尸体数而不是实际改脸数判定是否结束。没有有效尸体的普通地图会不断重扫，每次代价随地图物品数量增长。
 
-只把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `ThingsInGroup(ThingRequestGroup.Corpse)`。本机 1.7 `Verse.ListerThings.ThingsInGroup` 直接访问维护好的列表，`ThingListGroupHelper.Includes` 按 `Corpse` 可赋值类型分类，包含派生类。保留 `Corpse { InnerPawn != null }`、原表情调用和计数，以及首次发现有效尸体批次后停止的行为。若用 transpiler，按确切调用签名定位并要求唯一匹配，失败保留原行为。两个索引的内部顺序不保证相同，这里写入的是各尸体自身的 pawn，若另有补丁在该调用上引入依赖顺序的共享副作用，需复查兼容性。不要改成只在补给站地图启用，那会移除普通地图已有的表情处理。
+Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `ThingsInGroup(ThingRequestGroup.Corpse)`，匹配失败保留原行为。该列表按 `Corpse` 可赋值类型收录尸体，包含派生类。保留 `Corpse { InnerPawn != null }`、原表情调用和计数，以及首次发现有效尸体批次后停止的行为。不改为仅补给站地图执行。两个索引的遍历顺序可能不同，已核的 Facial Animation 设置只写个体自身、不用共享随机数。第三方若改尸体索引契约或引入依赖跨尸体顺序的副作用，需按实际组合复核。
 
-独立开关，默认关，重启生效。验收用有较多物品、无尸体的普通和临时地图，确认仍触发的检查不再枚举全物品。普通地图产生第一批尸体、读入已有尸体的地图各看一次表情。补给站进图、读档、接近提示和入队保持原样。关闭并重启后应恢复原扫描路径。报告扫描工作量变化，不宣称 tick 次数被移除。
+- 独立复核核对了实际 Wolfein IL、尸体索引、补丁时机和 owner、关闭/缺失路径、设置持久化接线及 Iris 宿主。复核发现文本行高原先用了 Verse 的字体度量，改为与 Iris 原生标签一致的字体、样式和宽度后再次复核通过。
+- 本机构建暂存零警告、零错误。离线夹具用真实 Wolfein DLL（MVID `ed8272bf-2bfd-4709-b298-e6e418b49dff`）和 Harmony，确认仅装入本项目 transpiler，非匹配 IL 不修改。对实际打过补丁的方法预置索引与尸体数据，空地图、两具无内含角色的标准/派生尸体、两具有内含角色的尸体，返回分别为 `0 / 0 / 2`。
+- 开关默认关，重启生效。实际菜单、存盘重启、普通和临时地图的首批尸体、已有尸体的读档、补给站进图/接近提示/入队均待实机验证。关闭后重启应恢复原扫描路径。当前只确认查询由全物品改为尸体索引，未减少 tick 次数，也未测得实际耗时。
 
 ## WF-02 全部扩散后跳过麻醉雾扫描
 

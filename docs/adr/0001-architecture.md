@@ -40,4 +40,4 @@ MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssembl
 
 `bash scripts/deploy.sh --build-only` 生成 `artifacts/nanas_performance/` 完整暂存包。包包含 `About/About.xml`、`LoadFolders.xml`、共享语言文件、`LICENSE` 和 `1.7/Assemblies/NanasPerformance.dll`，不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。`--deploy` 才更新游戏 `Mods/nanas_performance/`。脚本检查已有安装包的身份，保留 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不更新安装目录，实际部署写入前检查游戏已退出，WSL 检查 Windows 的游戏进程。
 
-首个工程变更只包含能独立装载的 Mod 主体。设置页当前展示没有可用选项，不创建占位开关或目标补丁。开始添加优化后，再按实际功能扩展设置与加载入口。
+首个工程变更只包含能独立装载的 Mod 主体。设置与加载入口只随实际优化扩展，不创建占位开关或目标补丁。当前功能见[项目说明](../../README.md)。
