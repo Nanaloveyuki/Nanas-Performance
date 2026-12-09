@@ -4,7 +4,7 @@
 
 设置页只显示本次游戏已加载的目标模组。Wolfein Race 可启用「只检查尸体」，Milira Race 可启用「加快翅膀检查」，绮罗耳尾动画+ 可启用「减轻耳尾动画开销」。Humanoid Alien Races 分组有「减轻外观绘制开销」和「减轻种族饮食检查开销」，Facial Animation 分组有「减轻表情动画开销」。六项默认关闭，重启后应用更改，均已通过独立复核和 1.7 隔离启动。
 
-已验证设置保存、停用目标后保留开关值，以及 HAR 设置页在主菜单和新图中的实际显示。Wolfein 尸体查询、Milira 翼部判定及绮罗互动状态另有实机新图正例，Facial Animation 已测实际融合方法的分配。完整地图玩法、鼠标交互和游戏帧耗仍待验证。
+已验证设置保存、停用目标后保留开关值，以及 HAR 设置页在主菜单和新图中的实际显示。Wolfein 尸体查询、Milira 翼部判定及绮罗互动状态另有实机新图正例。Facial Animation 已核融合方法的分配，正常姿态下的沃芬地图与肖像画面对照一致。完整地图玩法、鼠标交互和游戏帧耗仍待验证。
 
 只在 RimWorld 1.7 上运行和验收，开发基线为 `1.7.5028 rev893`。目标模组没有可用的 1.7 内容时，可以针对它在 1.7 内实际加载且能工作的 1.6 内容做优化。
 
@@ -26,5 +26,6 @@ bash scripts/deploy.sh --build-only
 - [首批工坊调查](docs/agents/batch-01.md)记录可复核证据、候选优化和验证场景。
 - [第二批工坊调查](docs/agents/batch-02.md)记录 Kiiro 和 Miho 的待复核候选。
 - [第三批工坊调查](docs/agents/batch-03.md)记录 Milira Always Fly 暂缓的清理热点。
+- [Facial Animation 记录](docs/agents/batch-10.md)包含分配对照与沃芬地图、肖像验收。
 - [工程与设置方案](docs/adr/0001-architecture.md)说明工程、IrisMenus、补丁和部署决策。
 - [分批工作约定](docs/agents/workflow.md)供统筹和调查、实现代理复用。
