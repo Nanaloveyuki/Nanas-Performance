@@ -8,9 +8,6 @@
   <NanasPerformance_MiliraRace>Milira Race</NanasPerformance_MiliraRace>
   <NanasPerformance_MiliraWingLookup>Faster wing checks</NanasPerformance_MiliraWingLookup>
   <NanasPerformance_MiliraWingLookupDetails>When a Milira checks whether they can fly, the game checks their wings directly instead of scanning every body part.</NanasPerformance_MiliraWingLookupDetails>
-  <NanasPerformance_MilianModification>Milian Modification</NanasPerformance_MilianModification>
-  <NanasPerformance_MilianOverlayLookup>Reduce Milian attachment display overhead</NanasPerformance_MilianOverlayLookup>
-  <NanasPerformance_MilianOverlayLookupDetails>Uses less temporary memory when drawing non-player Milians with installed attachments.</NanasPerformance_MilianOverlayLookupDetails>
   <NanasPerformance_MiliraImperium>Milira Imperium</NanasPerformance_MiliraImperium>
   <NanasPerformance_SarielShieldLookup>Reduce Blood shield check overhead</NanasPerformance_SarielShieldLookup>
   <NanasPerformance_SarielShieldLookupDetails>Uses less temporary memory when characters without a Blood shield take damage.</NanasPerformance_SarielShieldLookupDetails>

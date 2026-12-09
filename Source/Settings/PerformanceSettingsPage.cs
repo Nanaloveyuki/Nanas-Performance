@@ -17,7 +17,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly UiScrollView scroll;
     private readonly OptionRow wolfein;
     private readonly OptionRow milira;
-    private readonly OptionRow milianOverlay;
     private readonly OptionRow sarielShield;
     private readonly OptionRow kiiroAnimation;
     private readonly OptionRow harAddon;
@@ -32,7 +31,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
-        bool milianModificationLoaded, bool milianOverlayPatchUnavailable,
         bool sarielLoaded, bool sarielShieldPatchUnavailable,
         bool kiiroAnimationLoaded, bool kiiroAnimationPatchUnavailable, bool harLoaded,
         bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
@@ -41,8 +39,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded && !milianModificationLoaded && !sarielLoaded
-            && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded && !ancotHarLoaded)
+        if (!wolfeinLoaded && !miliraLoaded && !sarielLoaded && !kiiroAnimationLoaded && !harLoaded && !facialAnimationLoaded && !ancotHarLoaded)
             return;
 
         this.settings = settings;
@@ -54,9 +51,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         if (miliraLoaded)
             milira = new OptionRow(ui, "NanasPerformance_MiliraRace", "NanasPerformance_MiliraWingLookup",
                 "NanasPerformance_MiliraWingLookupDetails", miliraPatchUnavailable);
-        if (milianModificationLoaded)
-            milianOverlay = new OptionRow(ui, "NanasPerformance_MilianModification", "NanasPerformance_MilianOverlayLookup",
-                "NanasPerformance_MilianOverlayLookupDetails", milianOverlayPatchUnavailable);
         if (sarielLoaded)
             sarielShield = new OptionRow(ui, "NanasPerformance_MiliraImperium", "NanasPerformance_SarielShieldLookup",
                 "NanasPerformance_SarielShieldLookupDetails", sarielShieldPatchUnavailable);
@@ -101,7 +95,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f)
-            + (milianOverlay?.Measure(width) ?? 0f) + (sarielShield?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
+            + (sarielShield?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
             + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
             + (harRace?.Measure(width) ?? 0f) + (harConditionalAddon?.Measure(width) ?? 0f)
             + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
@@ -125,11 +119,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         {
             milira.Draw(x, y, width, ref settings.MiliraWingLookup);
             y += milira.Height;
-        }
-        if (milianOverlay != null)
-        {
-            milianOverlay.Draw(x, y, width, ref settings.MilianOverlayLookup);
-            y += milianOverlay.Height;
         }
         if (sarielShield != null)
         {
@@ -179,7 +168,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         scroll?.Dispose();
         wolfein?.Dispose();
         milira?.Dispose();
-        milianOverlay?.Dispose();
         sarielShield?.Dispose();
         kiiroAnimation?.Dispose();
         harAddon?.Dispose();
