@@ -2,7 +2,7 @@
 <LanguageData>
   <NanasPerformance_PerformanceOptions>Performance options</NanasPerformance_PerformanceOptions>
   <NanasPerformance_WolfeinRace>Wolfein Race</NanasPerformance_WolfeinRace>
-  <NanasPerformance_WolfeinNotLoaded>Enable Wolfein Race to see its performance options here.</NanasPerformance_WolfeinNotLoaded>
+  <NanasPerformance_NoAvailableOptions>There are no performance options for the currently enabled mods.</NanasPerformance_NoAvailableOptions>
   <NanasPerformance_WolfeinCorpseFaceLookup>Only check corpses</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>When Wolfein Race updates corpse faces, it checks just the corpses on the map instead of scanning all objects.</NanasPerformance_WolfeinCorpseFaceLookupDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>

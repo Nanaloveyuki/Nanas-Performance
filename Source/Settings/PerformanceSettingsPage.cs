@@ -14,7 +14,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private const float Padding = 12f;
     private readonly UiContext ui;
     private readonly PerformanceSettings settings;
-    private readonly bool wolfeinLoaded;
     private readonly UiScrollView scroll;
     private readonly UiSwitch corpseFaceLookup;
     private readonly Action<Rect> drawContent;
@@ -26,8 +25,10 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings, bool wolfeinLoaded, bool wolfeinPatchUnavailable)
     {
         this.ui = ui;
+        if (!wolfeinLoaded)
+            return;
+
         this.settings = settings;
-        this.wolfeinLoaded = wolfeinLoaded;
         scroll = new UiScrollView(ui);
         corpseFaceLookup = new UiSwitch(ui);
         drawContent = DrawContent;
@@ -37,9 +38,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
     public override void Draw(Rect rect)
     {
-        if (!wolfeinLoaded)
+        if (scroll == null)
         {
-            ui.Label(rect, "NanasPerformance_WolfeinNotLoaded".Translate(), ui.Palette.Muted,
+            ui.Label(rect, "NanasPerformance_NoAvailableOptions".Translate(), ui.Palette.Muted,
                 TextAnchor.MiddleCenter, wrap: true);
             return;
         }
@@ -70,6 +71,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
     public override void Dispose()
     {
+        if (scroll == null)
+            return;
+
         scroll.Dispose();
         ui.Release(corpseFaceLookup.Id);
         if (ui.IsFocused(corpseFaceLookup.Id))

@@ -29,8 +29,9 @@ MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssembl
 
 1. 通过 `GetSettings<T>()` 读取配置，用 `ModSettings.ExposeData()` 持久化。`MenuRegistry.Register(this, "optimizations", Title, static _ => { }, WriteSettings)` 注册稳定 ID 和保存回调，必填的旧式绘制回调留空操作。随后用同 ID `RegisterPresentation` 注册 `MenuPresentation` 工厂，返回 `MenuNativePage`。换页和正常关闭时由宿主调用保存回调，绘制时不落盘。标准入口实现 `SettingsCategory()`，交由 IrisMenus 路由，不另写 `DoSettingsWindowContents` 或补 `Dialog_ModSettings`。搜索有需要时注册同 ID 的 provider 与定位锚点。
 2. 页面借用 Iris 宿主传入的 `UiContext` 和页内布局区域。宿主拥有帧的开始/结束、顶层 overlay 和 context 的回收。页面创建一次控件，只释放自身拥有的资源，不另建 context，不自行开启帧。`Draw` 只使用本地 `Rect` 和 Iris 布局，统一一个主要滚动容器。需要下拉等交互时遵守 `Prepare` 和 `DrawOverlay` 的宿主应用上下文，不把 overlay 挤进滚动裁切。
-3. 首版一页即可，按目标包分组。功能开关用 `UiSwitch`，多选需要时用 `UiCheckbox`，滑条和下拉只在确有需求时使用 `UiSlider`/`UiSelect`。标题、标签、提示使用 context 标签、Palette、Scale 以及 `UiTooltip`/`UiHoverCard`。选项旁直接标「立即生效」「需重启游戏」或「需重启并重新加载 Def」。缺失目标时隐藏对应分组或显示不可用说明，不绘制可误操作的开关。页面读取一次探测出的状态，不在 GUI repaint 里枚举 Mod、反射或检查补丁。
-4. 首次游戏内确认主菜单和存档内均能经标准入口进入原生页，滚动和提示不抢输入，重开设置仍有保存值，重启型开关不误标已在本次运行生效。按实际使用的 UI 比例缩放检查文字与滚动，没有原生下拉时不额外制造验证场景。
+3. 一页按目标包分组。功能开关用 `UiSwitch`，多选需要时用 `UiCheckbox`，滑条和下拉只在确有需求时使用 `UiSlider`/`UiSelect`。标题、标签、提示使用 context 标签、Palette、Scale 以及 `UiTooltip`/`UiHoverCard`。选项旁直接标「立即生效」「需重启游戏」或「需重启并重新加载 Def」。
+4. 只显示本次游戏实际加载的目标包。未加载的包隐藏整个分组，包括标题、控件、提示和搜索条目，原先保存的值仍保留。所有分组都隐藏时只显示一条通用空态。页面读取启动时探测的状态，不在 GUI repaint 中枚举 Mod、反射或检查补丁。已加载但补丁不兼容的目标仍可在组内解释本次未生效。
+5. 游戏内确认主菜单和存档内均能经标准入口进入原生页，滚动和提示不抢输入，重开设置仍有保存值，重启型开关不误标已在本次运行生效。按实际使用的 UI 比例缩放检查文字与滚动，没有原生下拉时不额外制造验证场景。
 
 原生接入优先看 `iris_menus/docs/agents/integration.md` 与 `iris_menus/tests/ApiConsumer/ExampleMod.cs`。路由和生命周期再核对 `iris_menus/Source/` 下的 `Registry/MenuRegistry.cs`、`Compatibility/SettingsEntryRouter.cs`、`Hosting/MenuWindow.Native.cs` 与 `Hosting/MenuSession.cs`。可对照 `lead_your_pets/IrisMenus/Source/LeashSettingsPage.cs` 的控件用法，但不复制该项目可选桥接层和双程序集设计。
 

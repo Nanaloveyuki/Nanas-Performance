@@ -2,7 +2,7 @@
 <LanguageData>
   <NanasPerformance_PerformanceOptions>性能选项</NanasPerformance_PerformanceOptions>
   <NanasPerformance_WolfeinRace>沃芬族</NanasPerformance_WolfeinRace>
-  <NanasPerformance_WolfeinNotLoaded>启用沃芬族后，这里会显示它的性能选项。</NanasPerformance_WolfeinNotLoaded>
+  <NanasPerformance_NoAvailableOptions>当前启用的模组没有可用的性能选项。</NanasPerformance_NoAvailableOptions>
   <NanasPerformance_WolfeinCorpseFaceLookup>只检查尸体</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>沃芬族更新尸体表情时，只检查地图上的尸体。</NanasPerformance_WolfeinCorpseFaceLookupDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
