@@ -118,7 +118,7 @@ Transpiler 仅把 `RefreshCorpseFaces()` 内唯一的 `AllThings` 访问改成 `
 - 离线夹具用本机 1.7 原生 DLL 和两个真实工坊 payload 分别装载补丁。两版 `CanFly` 都实际命中索引，预热调用后也命中。对照双翼、分别缺翼、恢复、非翼损伤、无匹配、null 和原生缓存清理后的部位替换，均与原方法一致。覆盖缺程序集、已存在的相关补丁和字段变为非公开时不安装。
 - 独立复核确认热路仍实时查伤势，保留原飞行模式、饥饿及任务动作。复核提出先校验字段公开与声明类型可见，修订后再通过。设置只为当前实际加载的 Milira 建行，不清除其他设置或隐藏时的原值。已核默认模式征召待命和翼部状态的起降，其他加载组合、菜单、飞行画面、移动、存读档与耗时仍待验。MI-01 成功时的启动日志会记录实际 Milira 路径及 MVID。
 
-另有未飞且有 `CurJob` 时逐 tick 补发 `Notify_JobStarted`。暂不删或按 `Job` 粗缓存，因为同一 `Job` 内征召、移动、敌对目标和冷却都可能变化。`CompKingCauseHediffAoE` 的 1.7 Def 引用在 XML 注释中，不能当活跃热点。全局一份的 `MiliraGameComponent_OverallControl.GameComponentTick` 主要对低频事件取模，当前不改触发顺序或随机数。
+另有未飞且有 `CurJob` 时逐 tick 补发 `Notify_JobStarted`。[P17](batch-17.md) 已量普通地面补通知，并用实际属性缓存复现了跳过内层 `CanFly` 会改变后续起飞的情况，不删或按任务缓存。`CompKingCauseHediffAoE` 的 1.7 Def 引用在 XML 注释中，不能当活跃热点。全局一份的 `MiliraGameComponent_OverallControl.GameComponentTick` 主要对低频事件取模，当前不改触发顺序或随机数。
 
 ## AC-01 普通武器伤害路径的空回调
 
