@@ -4,7 +4,7 @@
     <AssemblyName>NanasPerformance</AssemblyName>
     <RootNamespace>NanasPerformance</RootNamespace>
     <Product>Nana's Performance</Product>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <RimWorldDir Condition="'$(RimWorldDir)' == '' and '$(RIMWORLD_DIR)' != ''">$(RIMWORLD_DIR)</RimWorldDir>
     <RimWorldDir Condition="'$(RimWorldDir)' == '' and '$(OS)' == 'Windows_NT'">E:/Apps/Steam/steamapps/common/RimWorld</RimWorldDir>
     <RimWorldDir Condition="'$(RimWorldDir)' == ''">/mnt/e/Apps/Steam/steamapps/common/RimWorld</RimWorldDir>

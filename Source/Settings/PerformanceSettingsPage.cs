@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using IrisMenus;
 using IrisMenus.UI;
 using NanasPerformance.Storage;
@@ -10,40 +12,16 @@ namespace NanasPerformance;
 
 internal sealed class PerformanceSettingsPage : MenuNativePage
 {
-    // IrisMenus 2.0.3 reserves this width before invoking the scroll content callback.
     private const float ScrollGutter = 20f;
     private const float Padding = 12f;
+    private const float FocusMargin = 12f;
     private readonly UiContext ui;
-    private readonly PerformanceSettings settings;
     private readonly UiScrollView scroll;
-    private readonly OptionRow wolfein;
-    private readonly OptionRow milira;
-    private readonly OptionRow sarielShield;
-    private readonly OptionRow kiiroAnimation;
-    private readonly OptionRow kiiroGumJob;
-    private readonly OptionRow harAddon;
-    private readonly OptionRow harAddonVisibility;
-    private readonly OptionRow harRace;
-    private readonly OptionRow harConditionalAddon;
-    private readonly OptionRow facialAnimation;
-    private readonly OptionRow facialThoughtMatch;
-    private readonly OptionRow facialAnimationInit;
-    private readonly OptionRow ancotAddonRegeneration;
-    private readonly OptionRow toddlersCarriedTick;
+    private readonly Row hoverHint;
+    private readonly RestartTooltip restartTooltip;
+    private readonly Section[] sections;
+    private readonly MenuChapter[] chapters;
     private readonly Action<Rect> drawContent;
-    private readonly string legacyStorageNotice;
-    private readonly OptionRow denseStorageDraw;
-    private readonly OptionRow compactStorageDraw;
-    private readonly OptionRow storageScan;
-    private readonly OptionRow storageMerge;
-    private readonly OptionRow globalMembership;
-    private readonly OptionRow outerrealmThrottle;
-    private readonly UiSlider denseMinimum;
-    private readonly UiSlider compactMinimum;
-    private readonly UiSlider outerrealmReturns;
-    private readonly UiSlider outerrealmTime;
-    private float legacyStorageNoticeHeight;
-    private float SliderHeight => 58f * ui.Scale;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
@@ -57,318 +35,249 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool legacyStorageLoaded, CoreStorageStatus storage, bool outerrealmLoaded, bool outerrealmUnavailable)
     {
         this.ui = ui;
-        this.settings = settings;
-        scroll = new UiScrollView(ui);
-        drawContent = DrawContent;
-        if (legacyStorageLoaded)
-        {
-            legacyStorageNotice = "NanasPerformance_LegacyStorageActive".Translate();
-        }
-        else
-        {
-            denseStorageDraw = new OptionRow(ui, "NanasPerformance_CoreStorage", "NanasPerformance_DenseStorageDraw",
-                "NanasPerformance_DenseStorageDrawDetails", storage.DenseUnavailable);
-            storageScan = new OptionRow(ui, null, "NanasPerformance_StorageScan",
-                "NanasPerformance_StorageScanDetails", storage.ScanUnavailable);
-            storageMerge = new OptionRow(ui, null, "NanasPerformance_StorageMerge",
-                "NanasPerformance_StorageMergeDetails", storage.MergeUnavailable);
-            globalMembership = new OptionRow(ui, null, "NanasPerformance_GlobalThingMembership",
-                "NanasPerformance_GlobalThingMembershipDetails", storage.IndexUnavailable);
-            denseMinimum = new UiSlider(ui, 6, 64, 1);
-
-            if (outerrealmLoaded)
-            {
-                outerrealmThrottle = new OptionRow(ui, "NanasPerformance_Outerrealm", "NanasPerformance_OuterrealmThrottle",
-                    "NanasPerformance_OuterrealmThrottleDetails", outerrealmUnavailable);
-                outerrealmReturns = new UiSlider(ui, 1, 64, 1);
-                outerrealmTime = new UiSlider(ui, 0.05f, 5f, 0.05f);
-            }
-        }
-        compactStorageDraw = new OptionRow(ui, null, "NanasPerformance_CompactStorageDraw",
-            "NanasPerformance_CompactStorageDrawDetails", storage.CompactUnavailable);
-        compactMinimum = new UiSlider(ui, 2, 64, 1);
+        restartTooltip = new RestartTooltip(ui);
+        hoverHint = Notice("HoverForDetails");
+        var groups = new List<Section>();
         if (wolfeinLoaded)
-            wolfein = new OptionRow(ui, "NanasPerformance_WolfeinRace", "NanasPerformance_WolfeinCorpseFaceLookup",
-                "NanasPerformance_WolfeinCorpseFaceLookupDetails", wolfeinPatchUnavailable);
+            groups.Add(new("wolfein", "WolfeinRace", Toggle("WolfeinCorpseFaceLookup", () => ref settings.WolfeinCorpseFaceLookup, wolfeinPatchUnavailable)));
         if (miliraLoaded)
-            milira = new OptionRow(ui, "NanasPerformance_MiliraRace", "NanasPerformance_MiliraWingLookup",
-                "NanasPerformance_MiliraWingLookupDetails", miliraPatchUnavailable);
+            groups.Add(new("milira", "MiliraRace", Toggle("MiliraWingLookup", () => ref settings.MiliraWingLookup, miliraPatchUnavailable)));
         if (sarielLoaded)
-            sarielShield = new OptionRow(ui, "NanasPerformance_MiliraImperium", "NanasPerformance_SarielShieldLookup",
-                "NanasPerformance_SarielShieldLookupDetails", sarielShieldPatchUnavailable);
+            groups.Add(new("milira-imperium", "MiliraImperium", Toggle("SarielShieldLookup", () => ref settings.SarielShieldLookup, sarielShieldPatchUnavailable)));
         if (kiiroAnimationLoaded)
-            kiiroAnimation = new OptionRow(ui, "NanasPerformance_KiiroEarTailAnimation", "NanasPerformance_KiiroCycleLookup",
-                "NanasPerformance_KiiroCycleLookupDetails", kiiroAnimationPatchUnavailable);
+            groups.Add(new("kiiro-animation", "KiiroEarTailAnimation", Toggle("KiiroCycleLookup", () => ref settings.KiiroCycleLookup, kiiroAnimationPatchUnavailable)));
         if (kiiroGumLoaded)
-            kiiroGumJob = new OptionRow(ui, "NanasPerformance_KiiroSchizonepetaGum", "NanasPerformance_KiiroGumJobLookup",
-                "NanasPerformance_KiiroGumJobLookupDetails", kiiroGumJobPatchUnavailable);
+            groups.Add(new("kiiro-gum", "KiiroSchizonepetaGum", Toggle("KiiroGumJobLookup", () => ref settings.KiiroGumJobLookup, kiiroGumJobPatchUnavailable)));
         if (harLoaded)
         {
-            harAddon = new OptionRow(ui, "NanasPerformance_HumanoidAlienRaces", "NanasPerformance_HarAddonOffsetLookup",
-                "NanasPerformance_HarAddonOffsetLookupDetails", harAddonPatchUnavailable);
-            harAddonVisibility = new OptionRow(ui, null, "NanasPerformance_HarAddonVisibilityLookup",
-                "NanasPerformance_HarAddonVisibilityLookupDetails", harAddonVisibilityPatchUnavailable);
-            harRace = new OptionRow(ui, null, "NanasPerformance_HarRaceLookup",
-                "NanasPerformance_HarRaceLookupDetails", harRacePatchUnavailable);
+            var har = new List<Row>
+            {
+                Toggle("HarAddonOffsetLookup", () => ref settings.HarAddonOffsetLookup, harAddonPatchUnavailable),
+                Toggle("HarAddonVisibilityLookup", () => ref settings.HarAddonVisibilityLookup, harAddonVisibilityPatchUnavailable),
+                Toggle("HarRaceLookup", () => ref settings.HarRaceLookup, harRacePatchUnavailable)
+            };
             if (harConditionalAddonLoaded)
-                harConditionalAddon = new OptionRow(ui, null, "NanasPerformance_HarConditionalAddonLookup",
-                    "NanasPerformance_HarConditionalAddonLookupDetails", harConditionalAddonPatchUnavailable);
+                har.Add(Toggle("HarConditionalAddonLookup", () => ref settings.HarConditionalAddonLookup, harConditionalAddonPatchUnavailable));
+            groups.Add(new("humanoid-alien-races", "HumanoidAlienRaces", har.ToArray()));
         }
         if (facialAnimationLoaded)
         {
-            facialAnimation = new OptionRow(ui, "NanasPerformance_FacialAnimation", "NanasPerformance_FacialFrameLookup",
-                "NanasPerformance_FacialFrameLookupDetails", facialFramePatchUnavailable);
-            facialThoughtMatch = new OptionRow(ui, null, "NanasPerformance_FacialThoughtMatchLookup",
-                "NanasPerformance_FacialThoughtMatchLookupDetails", facialThoughtMatchPatchUnavailable);
-            facialAnimationInit = new OptionRow(ui, null, "NanasPerformance_FacialAnimationInitLookup",
-                "NanasPerformance_FacialAnimationInitLookupDetails", facialAnimationInitPatchUnavailable);
+            groups.Add(new("facial-animation", "FacialAnimation",
+                Toggle("FacialFrameLookup", () => ref settings.FacialFrameLookup, facialFramePatchUnavailable),
+                Toggle("FacialThoughtMatchLookup", () => ref settings.FacialThoughtMatchLookup, facialThoughtMatchPatchUnavailable),
+                Toggle("FacialAnimationInitLookup", () => ref settings.FacialAnimationInitLookup, facialAnimationInitPatchUnavailable)));
         }
         if (ancotHarLoaded)
-            ancotAddonRegeneration = new OptionRow(ui, "NanasPerformance_AncotLibrary", "NanasPerformance_AncotAddonRegenerationLookup",
-                "NanasPerformance_AncotAddonRegenerationLookupDetails", ancotAddonRegenerationPatchUnavailable);
+            groups.Add(new("ancot", "AncotLibrary", Toggle("AncotAddonRegenerationLookup", () => ref settings.AncotAddonRegenerationLookup, ancotAddonRegenerationPatchUnavailable)));
         if (toddlersCarriedTickLoaded)
-            toddlersCarriedTick = new OptionRow(ui, "NanasPerformance_ToddlersAddon", "NanasPerformance_ToddlersCarriedTickGate",
-                "NanasPerformance_ToddlersCarriedTickGateDetails", toddlersCarriedTickPatchUnavailable);
+            groups.Add(new("toddlers", "ToddlersAddon", Toggle("ToddlersCarriedTickGate", () => ref settings.ToddlersCarriedTickGate, toddlersCarriedTickPatchUnavailable)));
+
+        var storageRows = new List<Row>();
+        if (legacyStorageLoaded)
+        {
+            storageRows.Add(Notice("LegacyStorageActive"));
+        }
+        else
+        {
+            storageRows.Add(Toggle("DenseStorageDraw", () => ref settings.DenseStorageDraw, storage.DenseUnavailable));
+            storageRows.Add(Toggle("StorageScan", () => ref settings.StorageSinglePass, storage.ScanUnavailable));
+            storageRows.Add(Slider("DenseStorageMinimumItems", 6, 64, 1, () => settings.DenseStorageMinimumItems,
+                value => settings.DenseStorageMinimumItems = (int)value));
+        }
+        storageRows.Add(Toggle("CompactStorageDraw", () => ref settings.CompactStorageDraw, storage.CompactUnavailable));
+        storageRows.Add(Slider("CompactStorageMinimumStacks", 2, 64, 1, () => settings.CompactStorageMinimumStacks,
+            value => settings.CompactStorageMinimumStacks = (int)value));
+        if (!legacyStorageLoaded)
+        {
+            storageRows.Add(Toggle("StorageMerge", () => ref settings.StorageMergeCandidates, storage.MergeUnavailable));
+            storageRows.Add(Toggle("GlobalThingMembership", () => ref settings.GlobalThingMembership, storage.IndexUnavailable));
+        }
+        groups.Add(new("storage", "CoreStorage", storageRows.ToArray()));
+
+        if (!legacyStorageLoaded && outerrealmLoaded)
+        {
+            groups.Add(new("outerrealm", "Outerrealm",
+                Toggle("OuterrealmThrottle", () => ref settings.OuterrealmLeaseThrottle, outerrealmUnavailable),
+                Slider("OuterrealmReturnsPerTick", 1, 64, 1, () => settings.OuterrealmReturnsPerTick,
+                    value => settings.OuterrealmReturnsPerTick = (int)value),
+                Slider("OuterrealmMillisecondsPerTick", 0.05f, 5f, 0.05f, () => settings.OuterrealmMillisecondsPerTick,
+                    value => settings.OuterrealmMillisecondsPerTick = value, "0.00")));
+        }
+
+        sections = groups.ToArray();
+        chapters = sections.Select(section => section.Chapter).ToArray();
+        scroll = new UiScrollView(ui, sections.Length);
+        drawContent = DrawContent;
+    }
+
+    public override IReadOnlyList<MenuChapter> Chapters => chapters;
+
+    public override string ActiveChapterId
+    {
+        get
+        {
+            Rect visible = scroll.VisibleRect;
+            int highlighted = scroll.HighlightedAnchor;
+            if (highlighted >= 0 && sections[highlighted].Top >= visible.yMin - 1f
+                && sections[highlighted].Top < visible.yMax)
+                return chapters[highlighted].Id;
+
+            float probe = visible.yMin + FocusMargin * ui.Scale + 1f;
+            if (visible.height > 0f && sections[^1].Bottom > visible.height && visible.yMax >= sections[^1].Bottom - 1f)
+                return chapters[^1].Id;
+
+            for (int i = sections.Length - 1; i > 0; i--)
+                if (sections[i].Top <= probe)
+                    return chapters[i].Id;
+
+            return chapters[0].Id;
+        }
+    }
+
+    public override void Focus(string anchor)
+    {
+        for (int i = 0; i < chapters.Length; i++)
+            if (chapters[i].Id == anchor)
+            {
+                scroll.FocusAnchor(i, FocusMargin * ui.Scale);
+                return;
+            }
     }
 
     public override void Draw(Rect rect)
     {
-        float scale = ui.Scale;
-        float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
-        float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f)
-            + (sarielShield?.Measure(width) ?? 0f) + (kiiroAnimation?.Measure(width) ?? 0f)
-            + (kiiroGumJob?.Measure(width) ?? 0f)
-            + (harAddon?.Measure(width) ?? 0f) + (harAddonVisibility?.Measure(width) ?? 0f)
-            + (harRace?.Measure(width) ?? 0f) + (harConditionalAddon?.Measure(width) ?? 0f)
-            + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
-            + (facialAnimationInit?.Measure(width) ?? 0f)
-            + (ancotAddonRegeneration?.Measure(width) ?? 0f) + (toddlersCarriedTick?.Measure(width) ?? 0f);
-        if (legacyStorageNotice != null)
+        restartTooltip.BeginPass(rect);
+        float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * ui.Scale);
+        hoverHint.Height = hoverHint.Measure(width);
+        float top = hoverHint.Height;
+        foreach (var section in sections)
         {
-            legacyStorageNoticeHeight = Mathf.Max(28f * scale,
-                GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, legacyStorageNotice, width).y ?? 0f);
-            height += legacyStorageNoticeHeight + 16f * scale;
+            section.Top = top;
+            top += 28f * ui.Scale;
+            foreach (var row in section.Rows)
+            {
+                row.Height = row.Measure(width);
+                top += row.Height;
+            }
+            section.Bottom = top;
         }
-        else
-        {
-            height += denseStorageDraw.Measure(width) + storageScan.Measure(width) + storageMerge.Measure(width)
-                + globalMembership.Measure(width) + SliderHeight;
-            if (outerrealmThrottle != null)
-                height += outerrealmThrottle.Measure(width) + 2f * SliderHeight;
-        }
-        height += compactStorageDraw.Measure(width) + SliderHeight;
-        scroll.Draw(rect, height, drawContent);
+        // The host's edit toast says changes apply immediately, but these settings are read at startup.
+        bool changed = GUI.changed;
+        try { scroll.Draw(rect, top, drawContent); }
+        finally { GUI.changed = changed; }
     }
+
+    public override void DrawOverlay(Rect bounds) => restartTooltip.Draw(bounds);
 
     private void DrawContent(Rect rect)
     {
-        float inset = Padding * ui.Scale;
+        float scale = ui.Scale;
+        float inset = Padding * scale;
         float width = Mathf.Max(1f, rect.width - 2f * inset);
         float x = rect.x + inset;
-        float y = rect.y;
-        if (wolfein != null)
+        hoverHint.Draw(new Rect(x, rect.y, width, hoverHint.Height));
+        for (int i = 0; i < sections.Length; i++)
         {
-            wolfein.Draw(x, y, width, ref settings.WolfeinCorpseFaceLookup);
-            y += wolfein.Height;
+            var section = sections[i];
+            float y = rect.y + section.Top;
+            var heading = new Rect(x, y, width, 28f * scale);
+            scroll.Anchor(i, heading);
+            ui.Label(heading, section.Chapter.Title(), ui.Palette.Muted);
+            y += heading.height;
+            foreach (var row in section.Rows)
+            {
+                row.Draw(new Rect(x, y, width, row.Height));
+                y += row.Height;
+            }
         }
-        if (milira != null)
-        {
-            milira.Draw(x, y, width, ref settings.MiliraWingLookup);
-            y += milira.Height;
-        }
-        if (sarielShield != null)
-        {
-            sarielShield.Draw(x, y, width, ref settings.SarielShieldLookup);
-            y += sarielShield.Height;
-        }
-        if (kiiroAnimation != null)
-        {
-            kiiroAnimation.Draw(x, y, width, ref settings.KiiroCycleLookup);
-            y += kiiroAnimation.Height;
-        }
-        if (kiiroGumJob != null)
-        {
-            kiiroGumJob.Draw(x, y, width, ref settings.KiiroGumJobLookup);
-            y += kiiroGumJob.Height;
-        }
-        if (harAddon != null)
-        {
-            harAddon.Draw(x, y, width, ref settings.HarAddonOffsetLookup);
-            y += harAddon.Height;
-        }
-        if (harAddonVisibility != null)
-        {
-            harAddonVisibility.Draw(x, y, width, ref settings.HarAddonVisibilityLookup);
-            y += harAddonVisibility.Height;
-        }
-        if (harRace != null)
-        {
-            harRace.Draw(x, y, width, ref settings.HarRaceLookup);
-            y += harRace.Height;
-        }
-        if (harConditionalAddon != null)
-        {
-            harConditionalAddon.Draw(x, y, width, ref settings.HarConditionalAddonLookup);
-            y += harConditionalAddon.Height;
-        }
-        if (facialAnimation != null)
-        {
-            facialAnimation.Draw(x, y, width, ref settings.FacialFrameLookup);
-            y += facialAnimation.Height;
-            facialThoughtMatch.Draw(x, y, width, ref settings.FacialThoughtMatchLookup);
-            y += facialThoughtMatch.Height;
-            facialAnimationInit.Draw(x, y, width, ref settings.FacialAnimationInitLookup);
-            y += facialAnimationInit.Height;
-        }
-        if (ancotAddonRegeneration != null)
-        {
-            ancotAddonRegeneration.Draw(x, y, width, ref settings.AncotAddonRegenerationLookup);
-            y += ancotAddonRegeneration.Height;
-        }
-        if (toddlersCarriedTick != null)
-        {
-            toddlersCarriedTick.Draw(x, y, width, ref settings.ToddlersCarriedTickGate);
-            y += toddlersCarriedTick.Height;
-        }
-        if (legacyStorageNotice != null)
-        {
-            ui.Label(new Rect(x, y + 8f * ui.Scale, width, legacyStorageNoticeHeight), legacyStorageNotice,
-                ui.Palette.Muted, TextAnchor.UpperLeft, wrap: true);
-            y += legacyStorageNoticeHeight + 16f * ui.Scale;
-            DrawCompactStorage(x, width, ref y);
-            return;
-        }
-
-        denseStorageDraw.Draw(x, y, width, ref settings.DenseStorageDraw);
-        y += denseStorageDraw.Height;
-        storageScan.Draw(x, y, width, ref settings.StorageSinglePass);
-        y += storageScan.Height;
-        settings.DenseStorageMinimumItems = (int)DrawSlider(denseMinimum, x, y, width,
-            settings.DenseStorageMinimumItems, "NanasPerformance_DenseStorageMinimumItems");
-        y += SliderHeight;
-        DrawCompactStorage(x, width, ref y);
-        storageMerge.Draw(x, y, width, ref settings.StorageMergeCandidates);
-        y += storageMerge.Height;
-        globalMembership.Draw(x, y, width, ref settings.GlobalThingMembership);
-        y += globalMembership.Height;
-
-        if (outerrealmThrottle != null)
-        {
-            outerrealmThrottle.Draw(x, y, width, ref settings.OuterrealmLeaseThrottle);
-            y += outerrealmThrottle.Height;
-            settings.OuterrealmReturnsPerTick = (int)DrawSlider(outerrealmReturns, x, y, width,
-                settings.OuterrealmReturnsPerTick, "NanasPerformance_OuterrealmReturnsPerTick");
-            y += SliderHeight;
-            settings.OuterrealmMillisecondsPerTick = DrawSlider(outerrealmTime, x, y, width,
-                settings.OuterrealmMillisecondsPerTick, "NanasPerformance_OuterrealmMillisecondsPerTick", "0.00");
-        }
-    }
-
-    private void DrawCompactStorage(float x, float width, ref float y)
-    {
-        compactStorageDraw.Draw(x, y, width, ref settings.CompactStorageDraw);
-        y += compactStorageDraw.Height;
-        settings.CompactStorageMinimumStacks = (int)DrawSlider(compactMinimum, x, y, width,
-            settings.CompactStorageMinimumStacks, "NanasPerformance_CompactStorageMinimumStacks");
-        y += SliderHeight;
-    }
-
-    private float DrawSlider(UiSlider slider, float x, float y, float width, float value, string label, string format = "0")
-    {
-        float scale = ui.Scale;
-        ui.Label(new Rect(x, y + 4f * scale, width, 22f * scale), label.Translate(value.ToString(format)), ui.Palette.Ink);
-        return slider.Draw(new Rect(x, y + 26f * scale, width, 26f * scale), value, scale: scale);
-    }
-
-    private void Release(UiSlider slider)
-    {
-        if (slider == null)
-            return;
-        ui.Release(slider.Id);
-        if (ui.IsFocused(slider.Id))
-            ui.Focus(default);
     }
 
     public override void Dispose()
     {
-        scroll?.Dispose();
-        wolfein?.Dispose();
-        milira?.Dispose();
-        sarielShield?.Dispose();
-        kiiroAnimation?.Dispose();
-        kiiroGumJob?.Dispose();
-        harAddon?.Dispose();
-        harAddonVisibility?.Dispose();
-        harRace?.Dispose();
-        harConditionalAddon?.Dispose();
-        facialAnimation?.Dispose();
-        facialThoughtMatch?.Dispose();
-        facialAnimationInit?.Dispose();
-        ancotAddonRegeneration?.Dispose();
-        toddlersCarriedTick?.Dispose();
-        denseStorageDraw?.Dispose();
-        compactStorageDraw?.Dispose();
-        storageScan?.Dispose();
-        storageMerge?.Dispose();
-        globalMembership?.Dispose();
-        outerrealmThrottle?.Dispose();
-        Release(denseMinimum);
-        Release(compactMinimum);
-        Release(outerrealmReturns);
-        Release(outerrealmTime);
+        scroll.Dispose();
+        foreach (var section in sections)
+            foreach (var row in section.Rows)
+                row.Release?.Invoke();
     }
 
-    private sealed class OptionRow : IDisposable
+    private Row Toggle(string key, GetSwitchValue value, bool unavailable)
     {
-        private readonly UiContext ui;
-        private readonly UiSwitch toggle;
-        private readonly string title;
-        private readonly string label;
-        private readonly string details;
-        private readonly string status;
-        private float detailsHeight;
-        private float statusHeight;
-        private float HeaderHeight => title == null ? 0f : 28f * ui.Scale;
-        internal float Height => HeaderHeight + 68f * ui.Scale + detailsHeight + statusHeight;
-
-        internal OptionRow(UiContext ui, string titleKey, string labelKey, string detailsKey, bool unavailable)
+        var toggle = new UiSwitch(ui);
+        string label = Text(key);
+        string details = Text(key + "Details");
+        string status = unavailable ? Text("PatchUnavailable") : null;
+        float statusHeight = 0f;
+        return new Row(width =>
         {
-            this.ui = ui;
-            toggle = new UiSwitch(ui);
-            title = titleKey == null ? null : titleKey.Translate().ToString();
-            label = labelKey.Translate();
-            details = detailsKey.Translate();
-            status = (unavailable ? "NanasPerformance_PatchUnavailable" : "NanasPerformance_RestartRequired").Translate();
-        }
-
-        internal float Measure(float width)
-        {
-            detailsHeight = MeasureWrappedLabel(details, width);
-            statusHeight = MeasureWrappedLabel(status, width);
-            return Height;
-        }
-
-        private float MeasureWrappedLabel(string text, float width)
-            => Mathf.Max(24f * ui.Scale, GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, text, width).y ?? 0f);
-
-        internal void Draw(float x, float y, float width, ref bool enabled)
+            statusHeight = status == null ? 0f : MeasureText(status, width);
+            return 44f * ui.Scale + statusHeight;
+        }, rect =>
         {
             float scale = ui.Scale;
-            if (title != null)
-                ui.Label(new Rect(x, y + 8f * scale, width, HeaderHeight), title, ui.Palette.Muted);
-            float controlsY = y + HeaderHeight;
-            enabled = toggle.Draw(new Rect(x, controlsY + 8f * scale, width, 40f * scale), enabled, label, scale: scale);
-            float detailsY = controlsY + 52f * scale;
-            ui.Label(new Rect(x, detailsY, width, detailsHeight), details, ui.Palette.Ink, TextAnchor.UpperLeft, wrap: true);
-            ui.Label(new Rect(x, detailsY + detailsHeight + 4f * scale, width, statusHeight), status, ui.Palette.Muted,
-                TextAnchor.UpperLeft, wrap: true);
-        }
+            var control = new Rect(rect.x, rect.y, rect.width, 40f * scale);
+            ref bool enabled = ref value();
+            enabled = toggle.Draw(control, enabled, label, scale: scale);
+            if (scroll.VisibleRect.Overlaps(control))
+                restartTooltip.Consider(control, toggle.Id, details);
+            if (status != null)
+                ui.Label(new Rect(rect.x, control.yMax, rect.width, statusHeight), status, ui.Palette.Muted,
+                    TextAnchor.UpperLeft, wrap: true);
+        }, () => Release(toggle.Id));
+    }
 
-        public void Dispose()
+    private Row Slider(string key, float minimum, float maximum, float step,
+        Func<float> getValue, Action<float> setValue, string format = "0")
+    {
+        var slider = new UiSlider(ui, minimum, maximum, step);
+        return new Row(_ => 58f * ui.Scale, rect =>
         {
-            ui.Release(toggle.Id);
-            if (ui.IsFocused(toggle.Id))
-                ui.Focus(default);
-        }
+            float scale = ui.Scale;
+            float value = getValue();
+            ui.Label(new Rect(rect.x, rect.y + 4f * scale, rect.width, 22f * scale),
+                ("NanasPerformance_" + key).Translate(value.ToString(format)), ui.Palette.Ink);
+            float next = slider.Draw(new Rect(rect.x, rect.y + 26f * scale, rect.width, 26f * scale), value, scale: scale);
+            if (next != value)
+                setValue(next);
+            if (scroll.VisibleRect.Overlaps(rect))
+                restartTooltip.Consider(rect, slider.Id);
+        }, () => Release(slider.Id));
+    }
+
+    private Row Notice(string key)
+    {
+        string label = Text(key);
+        return new Row(width => MeasureText(label, width) + 16f * ui.Scale, rect =>
+            ui.Label(new Rect(rect.x, rect.y + 8f * ui.Scale, rect.width, rect.height - 16f * ui.Scale),
+                label, ui.Palette.Muted, TextAnchor.UpperLeft, wrap: true));
+    }
+
+    private float MeasureText(string text, float width)
+        => Mathf.Max(24f * ui.Scale, GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, text, width).y ?? 0f);
+
+    private void Release(UiId id)
+    {
+        ui.Release(id);
+        if (ui.IsFocused(id))
+            ui.Focus(default);
+    }
+
+    private static string Text(string key) => ("NanasPerformance_" + key).Translate();
+
+    private delegate ref bool GetSwitchValue();
+
+    private sealed class Row(Func<float, float> measure, Action<Rect> draw, Action release = null)
+    {
+        internal readonly Func<float, float> Measure = measure;
+        internal readonly Action<Rect> Draw = draw;
+        internal readonly Action Release = release;
+        internal float Height;
+    }
+
+    private sealed class Section(string id, string title, params Row[] rows)
+    {
+        internal readonly MenuChapter Chapter = new(id, () => Text(title));
+        internal readonly Row[] Rows = rows;
+        internal float Top;
+        internal float Bottom;
     }
 }

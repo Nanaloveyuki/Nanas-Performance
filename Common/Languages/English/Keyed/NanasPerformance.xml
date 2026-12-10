@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <NanasPerformance_PerformanceOptions>Performance options</NanasPerformance_PerformanceOptions>
+  <NanasPerformance_HoverForDetails>Hover over an option to see what it does.</NanasPerformance_HoverForDetails>
   <NanasPerformance_WolfeinRace>Wolfein Race</NanasPerformance_WolfeinRace>
   <NanasPerformance_WolfeinCorpseFaceLookup>Only check corpses</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>When Wolfein Race updates corpse faces, it checks just the corpses on the map instead of scanning all objects.</NanasPerformance_WolfeinCorpseFaceLookupDetails>
@@ -39,7 +40,7 @@
   <NanasPerformance_ToddlersCarriedTickGate>Skip idle carried-sleep checks</NanasPerformance_ToddlersCarriedTickGate>
   <NanasPerformance_ToddlersCarriedTickGateDetails>When no one is being held, skip the checks for sleep effects while carried. Characters being held still show sleep effects as usual.</NanasPerformance_ToddlersCarriedTickGateDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
-  <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
+  <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup.</NanasPerformance_PatchUnavailable>
   <NanasPerformance_CoreStorage>Core game — storage and map objects</NanasPerformance_CoreStorage>
   <NanasPerformance_DenseStorageDraw>Faster drawing for crowded storage</NanasPerformance_DenseStorageDraw>
   <NanasPerformance_DenseStorageDrawDetails>When many stacks share one tile, reuse their count and drawing positions instead of scanning the tile for each stack.</NanasPerformance_DenseStorageDrawDetails>
@@ -60,4 +61,11 @@
   <NanasPerformance_OuterrealmReturnsPerTick>Return attempts per tick — {0}</NanasPerformance_OuterrealmReturnsPerTick>
   <NanasPerformance_OuterrealmMillisecondsPerTick>Time for returns per tick — {0} ms</NanasPerformance_OuterrealmMillisecondsPerTick>
   <NanasPerformance_LegacyStorageActive>S.Y.S.T.E.M. handles the overlapping storage optimizations. Disable it and restart to manage those options here.</NanasPerformance_LegacyStorageActive>
+  <NanasPerformance_DiagnosticsPage>Diagnostics</NanasPerformance_DiagnosticsPage>
+  <NanasPerformance_TraceLevel>Save and load tracing</NanasPerformance_TraceLevel>
+  <NanasPerformance_TraceOff>Off</NanasPerformance_TraceOff>
+  <NanasPerformance_TraceTimings>Basic</NanasPerformance_TraceTimings>
+  <NanasPerformance_TraceDetailed>Detailed</NanasPerformance_TraceDetailed>
+  <NanasPerformance_TraceDetails>Record how long each save and load stage takes in Player.log. Detailed mode also logs smaller steps within each stage to help pinpoint a stall.</NanasPerformance_TraceDetails>
+  <NanasPerformance_TraceStandalone>Oh You Are So Fast is enabled. Change save and load tracing in its settings.</NanasPerformance_TraceStandalone>
 </LanguageData>

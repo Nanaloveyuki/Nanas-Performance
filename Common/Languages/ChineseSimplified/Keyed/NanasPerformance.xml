@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <NanasPerformance_PerformanceOptions>性能选项</NanasPerformance_PerformanceOptions>
+  <NanasPerformance_HoverForDetails>将鼠标悬停在选项上即可查看说明。</NanasPerformance_HoverForDetails>
   <NanasPerformance_WolfeinRace>沃芬族</NanasPerformance_WolfeinRace>
   <NanasPerformance_WolfeinCorpseFaceLookup>只检查尸体</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>沃芬族更新尸体表情时，只检查地图上的尸体。</NanasPerformance_WolfeinCorpseFaceLookupDetails>
@@ -38,8 +39,8 @@
   <NanasPerformance_ToddlersAddon>幼儿附加</NanasPerformance_ToddlersAddon>
   <NanasPerformance_ToddlersCarriedTickGate>跳过闲置的怀抱睡眠检查</NanasPerformance_ToddlersCarriedTickGate>
   <NanasPerformance_ToddlersCarriedTickGateDetails>没有角色被抱着时，跳过怀抱睡眠特效的检查。被抱着的角色仍会照常显示睡眠特效。</NanasPerformance_ToddlersCarriedTickGateDetails>
-  <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
-  <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
+  <NanasPerformance_RestartRequired>需要重启游戏以应用更改。</NanasPerformance_RestartRequired>
+  <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。</NanasPerformance_PatchUnavailable>
   <NanasPerformance_CoreStorage>原版储存与地图物品</NanasPerformance_CoreStorage>
   <NanasPerformance_DenseStorageDraw>加快高密度储存的绘制</NanasPerformance_DenseStorageDraw>
   <NanasPerformance_DenseStorageDrawDetails>同一格堆放大量物品时，复用该格的堆数和摆放位置，绘制每堆物品时不用重新数一遍。</NanasPerformance_DenseStorageDrawDetails>
@@ -60,4 +61,11 @@
   <NanasPerformance_OuterrealmReturnsPerTick>每刻最多尝试归仓 {0} 件</NanasPerformance_OuterrealmReturnsPerTick>
   <NanasPerformance_OuterrealmMillisecondsPerTick>每刻留给归仓的时间为 {0} 毫秒</NanasPerformance_OuterrealmMillisecondsPerTick>
   <NanasPerformance_LegacyStorageActive>S.Y.S.T.E.M. 已启用，重叠的储存优化由它接管。停用它并重启游戏后，可在这里调整这些选项。</NanasPerformance_LegacyStorageActive>
+  <NanasPerformance_DiagnosticsPage>诊断</NanasPerformance_DiagnosticsPage>
+  <NanasPerformance_TraceLevel>存读档追踪</NanasPerformance_TraceLevel>
+  <NanasPerformance_TraceOff>关闭</NanasPerformance_TraceOff>
+  <NanasPerformance_TraceTimings>轻量</NanasPerformance_TraceTimings>
+  <NanasPerformance_TraceDetailed>详细</NanasPerformance_TraceDetailed>
+  <NanasPerformance_TraceDetails>在 Player.log 里记录存档保存和加载各阶段的耗时。详细模式还会记录阶段内的小步骤，排查卡在哪一步时再开。</NanasPerformance_TraceDetails>
+  <NanasPerformance_TraceStandalone>Oh You Are So Fast 已启用。请在它的设置里调整存读档追踪。</NanasPerformance_TraceStandalone>
 </LanguageData>

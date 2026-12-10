@@ -10,6 +10,7 @@ namespace NanasPerformance;
 public sealed class NanasPerformanceMod : Mod
 {
     private const string PerformancePageId = "optimizations";
+    private const string DiagnosticsPageId = "diagnostics";
     private readonly PerformanceSettings settings;
     private bool wolfeinLoaded;
     private bool wolfeinPatchUnavailable;
@@ -43,6 +44,7 @@ public sealed class NanasPerformanceMod : Mod
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
         settings = GetSettings<PerformanceSettings>();
+        var traceState = SaveLoadTrace.Configure(settings.TraceMode);
 
         MenuRegistry.Register(this, PerformancePageId,
             static () => "NanasPerformance_PerformanceOptions".Translate(), static _ => { }, WriteSettings);
@@ -57,6 +59,10 @@ public sealed class NanasPerformanceMod : Mod
                 ancotHarLoaded, ancotAddonRegenerationPatchUnavailable,
                 toddlersCarriedTickLoaded, toddlersCarriedTickPatchUnavailable,
                 legacyStorageLoaded, storage, outerrealmLoaded, outerrealmUnavailable)));
+        MenuRegistry.RegisterSubItem(this, DiagnosticsPageId,
+            static () => "NanasPerformance_DiagnosticsPage".Translate(), static _ => { }, WriteSettings);
+        MenuRegistry.RegisterPresentation(this, DiagnosticsPageId,
+            new MenuPresentation(ui => new DiagnosticsSettingsPage(ui, settings, traceState)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -145,6 +151,7 @@ public sealed class NanasPerformanceMod : Mod
 
 internal sealed class PerformanceSettings : ModSettings
 {
+    internal SaveLoadTraceMode TraceMode;
     internal bool WolfeinCorpseFaceLookup;
     internal bool MiliraWingLookup;
     internal bool SarielShieldLookup;
@@ -172,6 +179,9 @@ internal sealed class PerformanceSettings : ModSettings
 
     public override void ExposeData()
     {
+        Scribe_Values.Look(ref TraceMode, "saveLoadTraceMode", SaveLoadTraceMode.Off);
+        if (!Enum.IsDefined(TraceMode))
+            TraceMode = SaveLoadTraceMode.Off;
         Scribe_Values.Look(ref WolfeinCorpseFaceLookup, "wolfeinCorpseFaceLookup", false);
         Scribe_Values.Look(ref MiliraWingLookup, "miliraWingLookup", false);
         Scribe_Values.Look(ref SarielShieldLookup, "sarielShieldLookup", false);
