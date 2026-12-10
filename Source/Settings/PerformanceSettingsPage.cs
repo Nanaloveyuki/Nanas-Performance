@@ -28,6 +28,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow facialThoughtMatch;
     private readonly OptionRow facialAnimationInit;
     private readonly OptionRow ancotAddonRegeneration;
+    private readonly OptionRow toddlersCarriedTick;
     private readonly Action<Rect> drawContent;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
@@ -37,11 +38,12 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool harAddonPatchUnavailable, bool harAddonVisibilityPatchUnavailable, bool harRacePatchUnavailable,
         bool harConditionalAddonLoaded, bool harConditionalAddonPatchUnavailable,
         bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool facialThoughtMatchPatchUnavailable, bool facialAnimationInitPatchUnavailable,
-        bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable)
+        bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable,
+        bool toddlersCarriedTickLoaded, bool toddlersCarriedTickPatchUnavailable)
     {
         this.ui = ui;
         if (!wolfeinLoaded && !miliraLoaded && !sarielLoaded && !kiiroAnimationLoaded && !kiiroGumLoaded && !harLoaded
-            && !facialAnimationLoaded && !ancotHarLoaded)
+            && !facialAnimationLoaded && !ancotHarLoaded && !toddlersCarriedTickLoaded)
             return;
 
         this.settings = settings;
@@ -86,6 +88,9 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         if (ancotHarLoaded)
             ancotAddonRegeneration = new OptionRow(ui, "NanasPerformance_AncotLibrary", "NanasPerformance_AncotAddonRegenerationLookup",
                 "NanasPerformance_AncotAddonRegenerationLookupDetails", ancotAddonRegenerationPatchUnavailable);
+        if (toddlersCarriedTickLoaded)
+            toddlersCarriedTick = new OptionRow(ui, "NanasPerformance_ToddlersAddon", "NanasPerformance_ToddlersCarriedTickGate",
+                "NanasPerformance_ToddlersCarriedTickGateDetails", toddlersCarriedTickPatchUnavailable);
     }
 
     public override void Draw(Rect rect)
@@ -106,7 +111,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             + (harRace?.Measure(width) ?? 0f) + (harConditionalAddon?.Measure(width) ?? 0f)
             + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
             + (facialAnimationInit?.Measure(width) ?? 0f)
-            + (ancotAddonRegeneration?.Measure(width) ?? 0f);
+            + (ancotAddonRegeneration?.Measure(width) ?? 0f) + (toddlersCarriedTick?.Measure(width) ?? 0f);
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -171,7 +176,11 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             y += facialAnimationInit.Height;
         }
         if (ancotAddonRegeneration != null)
+        {
             ancotAddonRegeneration.Draw(x, y, width, ref settings.AncotAddonRegenerationLookup);
+            y += ancotAddonRegeneration.Height;
+        }
+        toddlersCarriedTick?.Draw(x, y, width, ref settings.ToddlersCarriedTickGate);
     }
 
     public override void Dispose()
@@ -190,6 +199,7 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         facialThoughtMatch?.Dispose();
         facialAnimationInit?.Dispose();
         ancotAddonRegeneration?.Dispose();
+        toddlersCarriedTick?.Dispose();
     }
 
     private sealed class OptionRow : IDisposable

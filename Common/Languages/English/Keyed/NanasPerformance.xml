@@ -36,6 +36,9 @@
   <NanasPerformance_AncotLibrary>Ancot Library</NanasPerformance_AncotLibrary>
   <NanasPerformance_AncotAddonRegenerationLookup>Reduce body addon rebuild overhead</NanasPerformance_AncotAddonRegenerationLookup>
   <NanasPerformance_AncotAddonRegenerationLookupDetails>Uses less temporary memory when rebuilding ears, tails, and other race-specific graphics.</NanasPerformance_AncotAddonRegenerationLookupDetails>
+  <NanasPerformance_ToddlersAddon>Toddlers Addon</NanasPerformance_ToddlersAddon>
+  <NanasPerformance_ToddlersCarriedTickGate>Skip idle carried-sleep checks</NanasPerformance_ToddlersCarriedTickGate>
+  <NanasPerformance_ToddlersCarriedTickGateDetails>When no one is being held, skip the checks for sleep effects while carried. Characters being held still show sleep effects as usual.</NanasPerformance_ToddlersCarriedTickGateDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
 </LanguageData>

@@ -36,6 +36,9 @@
   <NanasPerformance_AncotLibrary>Ancot Library</NanasPerformance_AncotLibrary>
   <NanasPerformance_AncotAddonRegenerationLookup>减轻外观图层重建开销</NanasPerformance_AncotAddonRegenerationLookup>
   <NanasPerformance_AncotAddonRegenerationLookupDetails>重新建立耳朵、尾巴等外观图层时，少用一些临时内存。</NanasPerformance_AncotAddonRegenerationLookupDetails>
+  <NanasPerformance_ToddlersAddon>幼儿附加</NanasPerformance_ToddlersAddon>
+  <NanasPerformance_ToddlersCarriedTickGate>跳过闲置的怀抱睡眠检查</NanasPerformance_ToddlersCarriedTickGate>
+  <NanasPerformance_ToddlersCarriedTickGateDetails>没有角色被抱着时，跳过怀抱睡眠特效的检查。被抱着的角色仍会照常显示睡眠特效。</NanasPerformance_ToddlersCarriedTickGateDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
 </LanguageData>

@@ -30,6 +30,8 @@ public sealed class NanasPerformanceMod : Mod
     private bool facialAnimationInitPatchUnavailable;
     private bool ancotHarLoaded;
     private bool ancotAddonRegenerationPatchUnavailable;
+    private bool toddlersCarriedTickLoaded;
+    private bool toddlersCarriedTickPatchUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -45,7 +47,8 @@ public sealed class NanasPerformanceMod : Mod
                 harAddonPatchUnavailable, harAddonVisibilityPatchUnavailable, harRacePatchUnavailable,
                 harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
                 facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable, facialAnimationInitPatchUnavailable,
-                ancotHarLoaded, ancotAddonRegenerationPatchUnavailable)));
+                ancotHarLoaded, ancotAddonRegenerationPatchUnavailable,
+                toddlersCarriedTickLoaded, toddlersCarriedTickPatchUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -102,6 +105,15 @@ public sealed class NanasPerformanceMod : Mod
             && !FacialThoughtMatchLookup.TryInstall(facialAnimation);
         facialAnimationInitPatchUnavailable = facialAnimationLoaded && settings.FacialAnimationInitLookup
             && !FacialAnimationInitLookup.TryInstall(facialAnimation);
+
+        var toddlersAddon = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, ToddlersCarriedTickGate.PackageId, StringComparison.OrdinalIgnoreCase));
+        var rimTalkToddlersExpansion = LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, ToddlersCarriedTickGate.RtePackageId, StringComparison.OrdinalIgnoreCase));
+        toddlersCarriedTickLoaded = toddlersAddon != null && rimTalkToddlersExpansion != null
+            && ToddlersCarriedTickGate.HasPayloads(toddlersAddon, rimTalkToddlersExpansion);
+        toddlersCarriedTickPatchUnavailable = toddlersCarriedTickLoaded && settings.ToddlersCarriedTickGate
+            && !ToddlersCarriedTickGate.TryInstall(toddlersAddon, rimTalkToddlersExpansion);
     }
 }
 
@@ -120,6 +132,7 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool FacialThoughtMatchLookup;
     internal bool FacialAnimationInitLookup;
     internal bool AncotAddonRegenerationLookup;
+    internal bool ToddlersCarriedTickGate;
 
     public override void ExposeData()
     {
@@ -136,6 +149,7 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref FacialThoughtMatchLookup, "facialThoughtMatchLookup", false);
         Scribe_Values.Look(ref FacialAnimationInitLookup, "facialAnimationInitLookup", false);
         Scribe_Values.Look(ref AncotAddonRegenerationLookup, "ancotAddonRegenerationLookup", false);
+        Scribe_Values.Look(ref ToddlersCarriedTickGate, "toddlersCarriedTickGate", false);
     }
 }
 
