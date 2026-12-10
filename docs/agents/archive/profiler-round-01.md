@@ -1,5 +1,7 @@
 # 实机采样第一轮
 
+历史采样快照。当前状态见[接手页](../handoff.md)，原批次全文只保留在 Git 历史中。
+
 这份记录只处理用户在开发者快速测试存档中报出的四个 `GameComponentTick`。采样窗口较短，百分比是各自分析器视图中的占比，不是整帧占比，也不用于估算补丁的 FPS 收益。
 
 | 对象 | 实机线索 | 调查范围 |
@@ -17,7 +19,7 @@
 | --- | --- | --- | --- |
 | RimTalk 增强 | `ruaji.rimtalkpromptenhance` | 本地 `Mods/3628795263/1.6/Assemblies/RimTalkHealthEnhance.dll`，与同 ID 工坊版一致。`LoadFolders.xml` 的 1.7 组合选择该目录。 | `cfea09d7-869b-481a-8a8f-ab9d173a725c` |
 | Toddlers Addon | `isle.toddlersaddon` | 本地 `Mods/3811463286/Assemblies/ToddlersAddon.dll`，与同 ID 工坊版一致，显示版本 `0.1.15`。 | `be24bd00-033d-48c4-b6e9-6904d29abf0c` |
-| VEF | `oskarpotocki.vanillafactionsexpanded.core` | 本地 `Mods/2023507013/1.7/Assemblies/VEF.dll`，不同于[第十二批](batch-12.md)的工坊版。 | 本地 `f6ae7048-b308-4aee-a92e-32d4fe9c1fc1`，工坊 `f4c8a755-d9ce-4c8b-ad0b-ebf9cb8c3eda` |
+| VEF | `oskarpotocki.vanillafactionsexpanded.core` | 本地 `Mods/2023507013/1.7/Assemblies/VEF.dll`，不同于第十二批记录的工坊版。 | 本地 `f6ae7048-b308-4aee-a92e-32d4fe9c1fc1`，工坊 `f4c8a755-d9ce-4c8b-ad0b-ebf9cb8c3eda` |
 | Anomaly | `ludeon.rimworld.anomaly` | 本机游戏根目录 `Assembly-CSharp.dll`。 | `6f7d697f-4f6a-4a0f-8b3d-f49f2df13554` |
 
 本地 DLL 的 SHA-256 分别为 RimTalk 增强 `df6c808161d882fd74978cf830fdb057c924030f8116ac536d1be5474541d5c7`、Toddlers Addon `bf015cdbb9dbfe043429da1244fd14f8fe6327709fc30eb80871355dfae159dd`、VEF `a4b1e400ea5200aac0d0d86a5915cc08fc63030ea7ed92636fea1eef2d87f428`。
@@ -74,4 +76,4 @@ Lord 监控在非战斗时按 60 tick 调用一次活动袭击查询。已有可
 
 目标节点和被观察 tick 未记录异常，完整模组组合启动时有其它模组报错，不能当成全套兼容验收。没有运行前后补丁对照或新增设置。本次保留可复核计数和窗口结论，原始临时副本不进入仓库。
 
-这次基线之后，用户指定回访幼儿附加的闲置抱持检查。候选范围和验证另见 [TA-01](batch-42.md)。
+这次基线之后，用户指定回访幼儿附加的闲置抱持检查。用 `git show d996f74:docs/agents/batch-42.md` 查看 TA-01 的实现与验证，换作 `batch-12.md` 可查看工坊 VEF 对照。

@@ -1,78 +1,15 @@
-# 接手入口
+# Maintainer handoff
 
-这份文档告诉下一位代理从哪一步继续。不重复工程方案或调查细节，结项时更新状态、证据缺口和下一张任务。
+Use this page for current status and the next investigation. Build, deployment, and review instructions are in the [development guide](../../DEVELOPMENT.md).
 
-## 现在做到哪了
+## Current status
 
-已实现 Wolfein、Milira、米莉拉帝国、绮罗耳尾动画+、绮罗荆芥口香糖、Ancot 各一项，Facial Animation 三项及 HAR 四项性能优化，均在 1.7 隔离进程中确认注册。IrisMenus 原生开关默认关闭，重启生效。没有改动正式安装或工坊。已核沃芬尸体表情更新、米莉拉缺翼起降、米莉拉帝国的普通伤害与鲜血护盾吸收、绮罗互动自然完成、受伤猫原生找胶和进食、HAR 的设置页、图层显示、偏移与需求回调，以及 Ancot 的实际图层重建。Facial Animation 已核融合、想法过滤和初始化分配，并核对姿态画面、真实想法变化及新角色初始化。其余地图表现、设置交互和游戏帧耗仍待验。唯一目标游戏版本是 1.7，基线为本机 `1.7.5028 rev893`。目标包可使用在该游戏里实际生效且能工作的 1.6 回退内容，不为 1.6 游戏制作兼容版本。
+- This is a RimWorld 1.7 mod. The [player README](../../README.md) lists the shipped optimizations, including the Toddlers Addon carried-sleep option.
+- The [phase-one profiling snapshot](archive/phase1-carbon-gate.md) did not meet the `0.10%` tick-share threshold. Do not interpret it as an FPS result or a measurement of every mod. Verify which patch owners actually installed in the tested load order.
+- Little Playgrounds has no proven safe early exit for its active rider pose checks. The narrower faction-roster experiment was not worth shipping. The Universal Lift Structure cache-filter experiment had no stable gain. For UF Light Industries, the upstream settings can already skip implant-holder searching while preserving full-auto eligibility, at the cost of losing projection benefits. No patch was added for these three mods.
 
-| 任务 | 状态 | 下一步 |
-| --- | --- | --- |
-| P01 工坊首批调查 | 已记录 | [首批证据](batch-01.md)覆盖 Wolfein、Milira 和 Ancot，附属不在本批实现范围。 |
-| E01 最小工程 | 主体已落地 | [ADR 0001](../adr/0001-architecture.md)记录 1.7 `net10.0` 单程序集、Iris 原生设置页和打包命令。 |
-| E02 设置可见性与保存 | 实现结束，独立复核、隔离重启及主菜单／新图控件通过 | [设置验收](settings-validation.md)覆盖点击、滚动、关闭保存，以及仅加载 HAR 时隐藏 Ancot 组且保留原值。 |
-| I01 Wolfein | 本轮实现结束，独立复核、新图自动更新、口眉画面与存读档通过 | [WF-01](batch-01.md#wf-01-同一具尸体的实际画面)确认同一尸体实际换口眉图层，读档时已验重建表情并在成功后停止重扫。补给站仍待验，麻醉雾暂缓。 |
-| I02 Milira | 本轮实现结束，独立复核、原生起降、飞行移动与画面通过 | [MI-01](batch-01.md#mi-01-实际飞行移动与地图绘制)确认真实 `Goto` 飞行纹理与变换，缺翼着地和恢复后再次起飞。其它模式及读档仍待验。 |
-| P02 Kiiro、Miho | 调查与隔离载入已记录 | [第二批证据](batch-02.md)确认两包的 1.6 回退。Kiiro 待命扫描和派系心情查询均已核离线量级，暂缓。Miho 的普通弹查询暂缓，移动追踪弹的反射候选要先找到真实消费者。 |
-| P03 Milira Always Fly | 调查已记录，暂缓实现 | [第三批证据](batch-03.md)记录了全局清理热路和会漏清状态的反例。 |
-| P04 Vanilla Expanded Framework | 调查已记录，暂缓实现 | [第四批证据](batch-04.md)验证了普通弹体的追踪查询，也用实际 DLL 证实 Def 无声明仍可动态添加组件。不停用现有钩子。 |
-| P05 绮罗耳尾动画与互动附属 | 调查已记录 | [第五批证据](batch-05.md)说明缓存命中分配及互动覆写的持续、清除与读档边界。 |
-| I03 绮罗耳尾动画+ | 本轮实现结束，独立复核、自然完成、揉耳图形与存读档通过 | [KA-01](batch-05.md#ka-01-揉耳时的真实耳部纹理)核对实际耳纹理切换与恢复，另已验读档重建。离线热命中每探测少分配 64 B，其它互动的画面和读档仍待验。 |
-| P06 Miho 地图热路 | 调查及量级已记录，暂缓实现 | [第六批证据](batch-06.md)确认普通角色还有已被聚合器接管的旧调度。保留公开组件，并排除了 `MihoLib` 普通角色绘制热点。 |
-| P07 / I04 HAR | 本轮实现结束，独立复核、隔离调用、图形与找食通过 | [HA-01](batch-07.md#ha-01-实际地图与肖像的偏移)确认尾部偏移与画面对照一致。[HA-02](batch-07.md#ha-02-实际找食与种族限制)确认实际两路饮食限制及进食。 |
-| P08 Milira Wing Flight | 调查及量级已记录，暂缓实现 | [第八批证据](batch-08.md)确认地点刷新服务独立的实时倍率设置，快路径只有个位纳秒，不按飞行状态裁。 |
-| P09 VEF 活性地形 | 调查及量级已记录，暂缓实现 | [第九批证据](batch-09.md)确认每刻计时器分配，且在已注册的入口上局部复用无法消除分配。 |
-| P10 / I05 Facial Animation 与沃芬表情附属 | FA-01 实现结束，独立复核、隔离调用和样本画面通过 | [第十批证据](batch-10.md)在 1.7 进程测到每次空帧融合少分配 504 B，沃芬角色的地图和肖像在正常姿态对照一致。 |
-| P11 Miho 聚合规则 | 调查及量级已记录，暂缓实现 | [第十一批证据](batch-11.md)确认每条规则不重扫健康列表。无来源的典型判断段收益不到 0.2 µs，已就职角色未见收益。 |
-| P12 VEF 角色预绘 | 调查及量级已记录，暂缓实现 | [第十二批证据](batch-12.md)确认缓存命中不扫描基因，重建的空列表切片收益小，非空试样还有额外分配。 |
-| P13 / I06 HAR 附加图层显示检查 | HA-03 实现结束，独立复核及实机画面通过 | [第十三批证据](batch-13.md)确认绘制请求重建时减少临时分配。真实戴帽和摘帽让耳部请求从 2 降到 0，再回到 2。 |
-| P14 / I07 Ancot 与 HAR 图层重建 | AC-03 实现结束，独立复核及实机画面通过 | [第十四批证据](batch-14.md)确认逐项转发少分配 `152 B`，真实普通绮罗重建前后图层与变体一致。 |
-| P15 绮罗自动邀约 | 调查及离线量级已记录，暂缓实现 | [第十五批证据](batch-15.md)确认零绮罗负路径只在休闲任务抽中后扫描，方向选择保留惰性随机。 |
-| P16 Miho 普通装备绘制 | 调查及离线量级已记录，暂缓实现 | [第十六批证据](batch-16.md)确认 SYS 普通装备也会走，无刀鞘姿势检查局部小，不能切回原版绘制。 |
-| P17 米莉拉地面飞行补通知 | 调查及反例已记录，暂缓实现 | [第十七批证据](batch-17.md)确认大部分收益已有 MI-01，跳过查询会改变营养缓存时序与后续飞行。 |
-| P18 Facial Animation 临时表情清理 | 调查及离线量级已记录，暂缓实现 | [第十八批证据](batch-18.md)确认原热路径已消除谓词分配，改法空列表收益小且非空会额外分配。 |
-| P19 / I08 Facial Animation 想法条件 | FA-02 实现结束，独立复核及真实表情变化通过 | [第十九批证据](batch-19.md)确认 8 条想法时每次离线更新少分配 `2,568 B`，实机想法获得及移除仍切换表情。 |
-| P20 / I09 HAR 条件图层重建 | HA-04 实现结束，独立复核及真实需求回调通过 | [第二十批证据](batch-20.md)确认普通绮罗离线每回调少分配 `1,872 B`，实际米莉拉需求通知仍正常排队、清空和退订。征召是另一条整树重建路径。 |
-| P21 HAR 需求通知 | 调查及离线量级已记录，暂缓实现 | [第二十一批证据](batch-21.md)确认无 `AlienComp` 的单次需求通知仍分配 `176 B`，实际收益需结合需求频率和组合兼容。 |
-| P22 Wolfein 麻醉雾 | 实机与角色扫描量级已记录，暂缓实现 | [第二十二批证据](batch-22.md)确认真实 A/B 雾的重叠、重复扫格和自然消散。两团的稳定扫描只有几微秒量级，角色扫描试样未胜过原方法。 |
-| P23 绮罗事件拓展 | 调查及离线量级已记录，暂缓实现 | [第二十三批证据](batch-23.md)确认 1.6 回退目录，闲置商人组件每刻读一项布尔值，站点重复撤图检查只在有活动地图时进入。 |
-| P24 / I10 米莉拉帝国 | SI-01 实现结束，独立复核及实际伤害验证通过 | [第二十四批证据](batch-24.md)确认无鲜血护盾的普通伤害离线少分配 `80–120 B/次`，实机保留普通受伤和已充能护盾的真实吸收。武器绘制和歼星器暂缓。 |
-| P25 美狐增强补丁 | 实际装配和离线量级已记录，暂缓实现 | [第二十五批证据](batch-25.md)确认回退 1.6，两个构造器都因上游类型错误中断，但各留下五条实际注册。普通容量重算成本很小，不撤重复 owner。 |
-| P26 / I11 美狐面部动画与共享 FA | FA-03 已实现，独立复核、实机开关与分配对照通过 | [第二十六批证据](batch-26.md)确认离线保持随机流，真实首次初始化少分配约 `1.34–1.41 MiB`。开关两侧都确认真实 `Goto` 与眨眼，初始空绑定是两侧均有的上游时序。 |
-| P27 VEF 近战特性 | 静态调查完成，暂不实现 | [第二十七批证据](batch-27.md)确认近战武器特性钩子已由消费者显式启用。独立倍率仍依赖原版动态属性，不硬写为 1。 |
-| P28 VEF 头饰可见性 | 真实方法与离线量级已记录，暂缓实现 | [第二十八批证据](batch-28.md)确认额外穿戴检查只在指定的肖像偏好下执行，不分配，不以静态 Def 排除动态消费者。 |
-| P29 米莉安改造 | MM-01 独立复核及实机通过，延长量测后撤回 | [第二十九批证据](batch-29.md)确认原版冷态枚举曾分配，但充分热化后各组均为零，试样未证一致的稳态优势。不交付开关。 |
-| P30 VEF 基因受伤 | 真实查询量级已记录，暂缓实现 | [第三十批证据](batch-30.md)确认普通角色无分配，`TryGetValue` 试样让未命中反而变慢，还存在动态非基因消费者。 |
-| P31 Ariandel Library 技能周期 | 离线量级已记录，暂缓实现 | [第三十一批证据](batch-31.md)确认普通角色检查特质但无分配，每角色间隔 200 tick，不重做线程状态。 |
-| P32 VEF 武器举枪绘制 | 注册与实际消费者预查结束，暂不实现 | [第三十二批证据](batch-32.md)区分两条默认前置和按武器特性启用的另一组，普通路径未发现额外分配证据。 |
-| P33 米莉拉民主之翼 | 主包长测及着色器调查完成，暂不实现 | [第三十三批证据](batch-33.md)确认四项 NPC 表的世界帧查询在热态零分配，`ContainsValue` 试样更慢；普通地图的着色器空路径不扫角色。 |
-| P34 Ancot 机械体叠层 | 定向静态核对完成，暂不实现 | [第三十四批证据](batch-34.md)确认无条件注册的真实目标只检查现场殖民地机械体，不是全部 Pawn，保留自主作战显示语义。 |
-| P35 VEF 休息优先级 | 真实注入与离线量级已记录，暂缓实现 | [第三十五批证据](batch-35.md)确认在原休息门槛后只读扩展，普通路径未见分配，不缓存可变作息。 |
-| P36 Ariandel Library 年龄推进 | 定向静态核对完成，暂不实现 | [第三十六批证据](batch-36.md)确认普通角色只查两张已建好的表，保真实保护、GrowthVat 和持久状态。 |
-| P37 绮罗紫丁香共和国 | 实机装配与定向离线调查完成，暂不实现 | [第三十七批证据](batch-37.md)确认主包 1.6 被两个包共同引用，Lilac 主程序集的四组重复注册来自独立启动代码，挑食集合不宜按引用身份替换。 |
-| P38 / I12 绮罗荆芥口香糖 | KG-01 已实现，独立复核及实机原生任务通过 | [第三十八批证据](batch-38.md)确认实际任务检查负路径长测 `24 → 0 B/次`，受伤猫仍自然绕开已预约近胶、选择并吃掉远胶。 |
-| P39 绮罗荆芥食品扩展 | 实机装配及静态检查完成，暂不实现 | [第三十九批证据](batch-39.md)确认真实回退及 Def 解析，没有全局 Harmony 进食钩子。无酿造桶时原版仍可能进入填桶工作准备，但不搜全图。 |
-| P40 Ariandel Library 意识锁 | 定向静态核对完成，暂不实现 | [第四十批证据](batch-40.md)确认常用容量缓存命中绕过该方法，未命中路径保留最终属性语义。 |
-| P41 美狐职业清理 | 离线对照完成，等待用户实机采样 | [第四十一批证据](batch-41.md)确认真实调用热态空列表每次分配 `32 B`，延迟试样为零，实际清理和重入顺序保持。不先动代码。 |
-| 实机采样 01 | 四个已报入口完成 RimCrow 配置下的 Carbon 复测，未新增补丁 | [实机采样第一轮](profiler-round-01.md#rimcarbon14-实机复测)记录对齐 tick 的四入口时间和派系重建细分。RimTalk 每 300 tick 递归查未生成角色，暂不改现有信息范围。 |
-| P42 / I13 幼儿附加 | TA-01 实现结束，独立复核和 Carbon 实机 A/B 通过 | [第四十二批证据](batch-42.md)确认无抱持时跳过睡眠特效扫描、原抱持睡眠及放下三条路径。完整配置已确认注册，玩耍和怀抱需求保持原样。 |
-| 第一期门槛复测 | 未达到 `0.10%`，已部署当前版本 | [Carbon 门槛复测](phase1-carbon-gate.md)有完整 RimCrow 新档同窗数据。小游乐场是下一处稳定入口，联合轻工主要花在现有的跨容器角色收集，不交付排序试改。 |
-| P43 三个热点的设置与功能边界 | 调查和隔离选项对照完成，暂不实现补丁 | [第四十三批证据](batch-43.md)记录联合轻工的原生停用路径。小游乐场缺少安全的活跃骑乘索引，阵营查询试样收益小，升降缓存筛选也没有稳态收益。 |
+## When work resumes
 
-已用本机游戏引用构建 Release，零警告和错误，并核对 `--build-only` 产物，包内只有 Mod 元数据、语言、许可证和自身 DLL。Windows 与 WSL 的部署预检走过本机真实路径，未写安装目录。
+Pick one already reproduced hotspot, such as `MapComponent_Opossum` in Ratkin Gene Expansion or one of the individual Visceral Anatomy callbacks. Confirm the actual consumer and existing feature switches before proposing a change. Revisit the deferred paths only when new evidence changes the decision.
 
-隔离启动已核补丁 owner。[Wolfein 尸体读档](batch-01.md#wf-01-已有尸体的存读档)、[Milira 新图](batch-01.md#mi-01-原生任务中的起飞和落地)、[绮罗互动读档](batch-05.md#ka-01-揉耳进行中的存读档)和 [HAR 找食](batch-07.md#ha-02-实际找食与种族限制)另有实际动作。[设置验收](settings-validation.md)已核保存、重启、主菜单及新图的实际点击、滚动和关闭保存。物理输入、读档后输入和其它缩放仍待验。
-
-## 接下来的候选队列
-
-后续从已复现的实机热点继续分批调查，先查现有选项和实际消费者，再决定是否有代码要改。小游乐场已核过骑乘生命周期和阵营查询收益，暂时保留。恢复时可选择 `MapComponent_Opossum` 或 Visceral Anatomy 的独立热点。未列入采样的旧候选只作为背景，不恢复逐包静态筛查。
-
-- **Vanilla Expanded Framework** 的弹体追踪、活性地形计时和角色预绘钩子先保留。已有动态组件、同刻注册地形与实装体型属性的行为边界。只在实机成本或上游时序有新证据时回访已核路径。
-- **Ancot** 的[受伤回调](batch-01.md#ac-01-普通武器伤害路径的空回调)和[运输器补丁](batch-01.md#ac-02-运输器速度扩展的缺失路径)均已复核，普通路径代价很小。现有索引或启动快照还会漏掉动态组件或扩展，暂缓两项。
-- **Miho** 保留旧组件调度、聚合器查询及 SYS 装备绘制。实机成本高再回访聚合器，找到实际 MonoTail 追踪弹消费者再回访固定字段绑定。普通无 SYS 组件也不切回原版绘制。
-- **未继续的静态预查** MiliraKiiroCuddle 工坊 `3655037598` 根程序集未见 Harmony 注册。默认不限发起者种族，原版娱乐系统选中相关任务后会搜已生成角色并记日志，不是每刻，本轮未量测。只有游戏样本指到这个入口再回访。
-- **等待画像再回访** 沃芬[麻醉雾](batch-22.md)等待实际高密度叠雾证据；绮罗事件拓展等待多站点撤图检查有显著成本；HAR [需求通知](batch-21.md)已有低优先级离线记录，暂不并入回调补丁。
-- **画面验收** 绮罗揉耳的实际纹理变化与恢复已验，咬尾等其它互动画面未验。沃芬尸体已证真实口眉变化，眼睑已证控制状态，未独立证贴图变化。新图教学浮窗会遮 Iris 宿主关闭钮，主菜单和新图输入已验，新图可用 Esc 关闭并保存。未指定的本地模组只用于排查兼容性，不设为优化对象。
-- **逻辑修正** 单独记录可见问题，不跟性能改动一起交付。没有证据能降低工作的轮询或缓存点不占实现名额。
-
-每个后续批次按 [分批工作约定](workflow.md)记录精确目标、独立复核和未验证边界。真正影响范围或玩法的未决方向再另放临时共享文档。
+Read detailed old investigations with `git show d996f74:docs/agents/batch-42.md`, substituting the batch filename needed. Use the [development guide's archive index](../../DEVELOPMENT.md#historical-records) for the retained validation snapshots.
