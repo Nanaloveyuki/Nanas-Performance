@@ -39,6 +39,17 @@ MSBuild 支持显式 `RimWorldDir`、`IrisMenusAssemblyPath` 和 `HarmonyAssembl
 
 参考 monorepo 的 `scripts/deploy.sh`、`scripts/python/deploy.py` 和 `scripts/deploy/auto_cutter_interval_fix.json` 单 Mod 清单。不直接调用绑定 monorepo 根的脚本，不引入多 Mod 编排、Carbon、1.6 归档或其他项目专用打包逻辑。
 
-`bash scripts/deploy.sh --build-only` 生成 `artifacts/nanas_performance/` 完整暂存包。包包含 `About/About.xml`、`LoadFolders.xml`、共享语言文件、`LICENSE` 和 `1.7/Assemblies/NanasPerformance.dll`，不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。`--deploy` 才更新游戏 `Mods/nanas_performance/`。脚本检查已有安装包的身份，保留 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不更新安装目录，实际部署写入前检查游戏已退出，WSL 检查 Windows 的游戏进程。
+`bash scripts/deploy.sh --build-only` 生成 `artifacts/nanas_performance/` 完整暂存包。包包含 `About/About.xml`、`LoadFolders.xml`、共享语言文件、`LICENSE`、`LICENSE-SYSTEM` 和 `1.7/Assemblies/NanasPerformance.dll`，不夹带源码、`bin`/`obj`、临时文件或依赖 DLL。`--deploy` 才更新游戏 `Mods/nanas_performance/`。脚本检查已有安装包的身份，保留 `PublishedFileId.txt`，不写 Steam 工坊目录或兄弟仓库。`--build-only` 不更新安装目录，实际部署写入前检查游戏已退出，WSL 检查 Windows 的游戏进程。
 
 首个工程变更只包含能独立装载的 Mod 主体。设置与加载入口只随实际优化扩展，不创建占位开关或目标补丁。当前功能见[项目说明](../../README.md)。
+
+## 原版储存与超维科技
+
+S.Y.S.T.E.M. 的 1.7 性能路径接入现有补丁入口。原版储存始终有设置入口，超维科技仍是软目标。About.xml 声明与旧 S.Y.S.T.E.M. 互斥。若加载器仍启用了两个包，两边重叠的原版储存优化与超维科技优化由旧包接管，不根据两边的设置叠加补丁，也不读取旧包的配置或分发它的 1.6 程序集。移植代码的 MIT 声明随包发布。
+
+原版选项分别安装绘制、单次阻挡检查、合并候选和全局成员索引，只为绘制和合并共享格子变动跟踪。遇到其他补丁已接管计算入口时保留其行为。原版格子与储存组仍是事实来源。合并工作只过滤候选且保留原顺序，只有原版储存组和已核对的候选堆叠实现可走索引，工作本身的即时判定不变。
+
+超维科技仅将租约到期后的归仓分批执行。执行前重读条目、软租约和预留状态。随节流移植的书籍搜索、堆叠预留和配送检查绑定同一可选模块，减少单独切换时产生的行为组合。UF Light Industries 和 RePowered 的检查字符串兼容修复留在原项目。
+
+
+「高密度储存只显示一堆」和保留完整外观的绘制缓存分别装载。两个包被强制同时加载时，缩略显示仍单独检查与安装。首版只处理走原版绘制的标准货架，格内存在自定义图形、绘制回调或实时绘制物品时整格保留原版。网格和近景叠层共享同格预览，近景以整格堆数替代原有逐堆标签。预览依赖格列表版本，不修改 ThingGrid、库存、搜索或选中逻辑。原版的进出通知使区块重新绘制，代表堆留在原格时沿用它。

@@ -1,6 +1,7 @@
 using System;
 using IrisMenus;
 using IrisMenus.UI;
+using NanasPerformance.Storage;
 using UnityEngine;
 using UnityStubs.Gui;
 using Verse;
@@ -30,6 +31,19 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
     private readonly OptionRow ancotAddonRegeneration;
     private readonly OptionRow toddlersCarriedTick;
     private readonly Action<Rect> drawContent;
+    private readonly string legacyStorageNotice;
+    private readonly OptionRow denseStorageDraw;
+    private readonly OptionRow compactStorageDraw;
+    private readonly OptionRow storageScan;
+    private readonly OptionRow storageMerge;
+    private readonly OptionRow globalMembership;
+    private readonly OptionRow outerrealmThrottle;
+    private readonly UiSlider denseMinimum;
+    private readonly UiSlider compactMinimum;
+    private readonly UiSlider outerrealmReturns;
+    private readonly UiSlider outerrealmTime;
+    private float legacyStorageNoticeHeight;
+    private float SliderHeight => 58f * ui.Scale;
 
     internal PerformanceSettingsPage(UiContext ui, PerformanceSettings settings,
         bool wolfeinLoaded, bool wolfeinPatchUnavailable, bool miliraLoaded, bool miliraPatchUnavailable,
@@ -39,16 +53,40 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         bool harConditionalAddonLoaded, bool harConditionalAddonPatchUnavailable,
         bool facialAnimationLoaded, bool facialFramePatchUnavailable, bool facialThoughtMatchPatchUnavailable, bool facialAnimationInitPatchUnavailable,
         bool ancotHarLoaded, bool ancotAddonRegenerationPatchUnavailable,
-        bool toddlersCarriedTickLoaded, bool toddlersCarriedTickPatchUnavailable)
+        bool toddlersCarriedTickLoaded, bool toddlersCarriedTickPatchUnavailable,
+        bool legacyStorageLoaded, CoreStorageStatus storage, bool outerrealmLoaded, bool outerrealmUnavailable)
     {
         this.ui = ui;
-        if (!wolfeinLoaded && !miliraLoaded && !sarielLoaded && !kiiroAnimationLoaded && !kiiroGumLoaded && !harLoaded
-            && !facialAnimationLoaded && !ancotHarLoaded && !toddlersCarriedTickLoaded)
-            return;
-
         this.settings = settings;
         scroll = new UiScrollView(ui);
         drawContent = DrawContent;
+        if (legacyStorageLoaded)
+        {
+            legacyStorageNotice = "NanasPerformance_LegacyStorageActive".Translate();
+        }
+        else
+        {
+            denseStorageDraw = new OptionRow(ui, "NanasPerformance_CoreStorage", "NanasPerformance_DenseStorageDraw",
+                "NanasPerformance_DenseStorageDrawDetails", storage.DenseUnavailable);
+            storageScan = new OptionRow(ui, null, "NanasPerformance_StorageScan",
+                "NanasPerformance_StorageScanDetails", storage.ScanUnavailable);
+            storageMerge = new OptionRow(ui, null, "NanasPerformance_StorageMerge",
+                "NanasPerformance_StorageMergeDetails", storage.MergeUnavailable);
+            globalMembership = new OptionRow(ui, null, "NanasPerformance_GlobalThingMembership",
+                "NanasPerformance_GlobalThingMembershipDetails", storage.IndexUnavailable);
+            denseMinimum = new UiSlider(ui, 6, 64, 1);
+
+            if (outerrealmLoaded)
+            {
+                outerrealmThrottle = new OptionRow(ui, "NanasPerformance_Outerrealm", "NanasPerformance_OuterrealmThrottle",
+                    "NanasPerformance_OuterrealmThrottleDetails", outerrealmUnavailable);
+                outerrealmReturns = new UiSlider(ui, 1, 64, 1);
+                outerrealmTime = new UiSlider(ui, 0.05f, 5f, 0.05f);
+            }
+        }
+        compactStorageDraw = new OptionRow(ui, null, "NanasPerformance_CompactStorageDraw",
+            "NanasPerformance_CompactStorageDrawDetails", storage.CompactUnavailable);
+        compactMinimum = new UiSlider(ui, 2, 64, 1);
         if (wolfeinLoaded)
             wolfein = new OptionRow(ui, "NanasPerformance_WolfeinRace", "NanasPerformance_WolfeinCorpseFaceLookup",
                 "NanasPerformance_WolfeinCorpseFaceLookupDetails", wolfeinPatchUnavailable);
@@ -95,13 +133,6 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
 
     public override void Draw(Rect rect)
     {
-        if (scroll == null)
-        {
-            ui.Label(rect, "NanasPerformance_NoAvailableOptions".Translate(), ui.Palette.Muted,
-                TextAnchor.MiddleCenter, wrap: true);
-            return;
-        }
-
         float scale = ui.Scale;
         float width = Mathf.Max(1f, rect.width - ScrollGutter - 2f * Padding * scale);
         float height = (wolfein?.Measure(width) ?? 0f) + (milira?.Measure(width) ?? 0f)
@@ -112,6 +143,20 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             + (facialAnimation?.Measure(width) ?? 0f) + (facialThoughtMatch?.Measure(width) ?? 0f)
             + (facialAnimationInit?.Measure(width) ?? 0f)
             + (ancotAddonRegeneration?.Measure(width) ?? 0f) + (toddlersCarriedTick?.Measure(width) ?? 0f);
+        if (legacyStorageNotice != null)
+        {
+            legacyStorageNoticeHeight = Mathf.Max(28f * scale,
+                GuiBackend.Current?.MeasureText(1, ui.FontSize, ui.FontStyle, legacyStorageNotice, width).y ?? 0f);
+            height += legacyStorageNoticeHeight + 16f * scale;
+        }
+        else
+        {
+            height += denseStorageDraw.Measure(width) + storageScan.Measure(width) + storageMerge.Measure(width)
+                + globalMembership.Measure(width) + SliderHeight;
+            if (outerrealmThrottle != null)
+                height += outerrealmThrottle.Measure(width) + 2f * SliderHeight;
+        }
+        height += compactStorageDraw.Measure(width) + SliderHeight;
         scroll.Draw(rect, height, drawContent);
     }
 
@@ -180,7 +225,68 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
             ancotAddonRegeneration.Draw(x, y, width, ref settings.AncotAddonRegenerationLookup);
             y += ancotAddonRegeneration.Height;
         }
-        toddlersCarriedTick?.Draw(x, y, width, ref settings.ToddlersCarriedTickGate);
+        if (toddlersCarriedTick != null)
+        {
+            toddlersCarriedTick.Draw(x, y, width, ref settings.ToddlersCarriedTickGate);
+            y += toddlersCarriedTick.Height;
+        }
+        if (legacyStorageNotice != null)
+        {
+            ui.Label(new Rect(x, y + 8f * ui.Scale, width, legacyStorageNoticeHeight), legacyStorageNotice,
+                ui.Palette.Muted, TextAnchor.UpperLeft, wrap: true);
+            y += legacyStorageNoticeHeight + 16f * ui.Scale;
+            DrawCompactStorage(x, width, ref y);
+            return;
+        }
+
+        denseStorageDraw.Draw(x, y, width, ref settings.DenseStorageDraw);
+        y += denseStorageDraw.Height;
+        storageScan.Draw(x, y, width, ref settings.StorageSinglePass);
+        y += storageScan.Height;
+        settings.DenseStorageMinimumItems = (int)DrawSlider(denseMinimum, x, y, width,
+            settings.DenseStorageMinimumItems, "NanasPerformance_DenseStorageMinimumItems");
+        y += SliderHeight;
+        DrawCompactStorage(x, width, ref y);
+        storageMerge.Draw(x, y, width, ref settings.StorageMergeCandidates);
+        y += storageMerge.Height;
+        globalMembership.Draw(x, y, width, ref settings.GlobalThingMembership);
+        y += globalMembership.Height;
+
+        if (outerrealmThrottle != null)
+        {
+            outerrealmThrottle.Draw(x, y, width, ref settings.OuterrealmLeaseThrottle);
+            y += outerrealmThrottle.Height;
+            settings.OuterrealmReturnsPerTick = (int)DrawSlider(outerrealmReturns, x, y, width,
+                settings.OuterrealmReturnsPerTick, "NanasPerformance_OuterrealmReturnsPerTick");
+            y += SliderHeight;
+            settings.OuterrealmMillisecondsPerTick = DrawSlider(outerrealmTime, x, y, width,
+                settings.OuterrealmMillisecondsPerTick, "NanasPerformance_OuterrealmMillisecondsPerTick", "0.00");
+        }
+    }
+
+    private void DrawCompactStorage(float x, float width, ref float y)
+    {
+        compactStorageDraw.Draw(x, y, width, ref settings.CompactStorageDraw);
+        y += compactStorageDraw.Height;
+        settings.CompactStorageMinimumStacks = (int)DrawSlider(compactMinimum, x, y, width,
+            settings.CompactStorageMinimumStacks, "NanasPerformance_CompactStorageMinimumStacks");
+        y += SliderHeight;
+    }
+
+    private float DrawSlider(UiSlider slider, float x, float y, float width, float value, string label, string format = "0")
+    {
+        float scale = ui.Scale;
+        ui.Label(new Rect(x, y + 4f * scale, width, 22f * scale), label.Translate(value.ToString(format)), ui.Palette.Ink);
+        return slider.Draw(new Rect(x, y + 26f * scale, width, 26f * scale), value, scale: scale);
+    }
+
+    private void Release(UiSlider slider)
+    {
+        if (slider == null)
+            return;
+        ui.Release(slider.Id);
+        if (ui.IsFocused(slider.Id))
+            ui.Focus(default);
     }
 
     public override void Dispose()
@@ -200,6 +306,16 @@ internal sealed class PerformanceSettingsPage : MenuNativePage
         facialAnimationInit?.Dispose();
         ancotAddonRegeneration?.Dispose();
         toddlersCarriedTick?.Dispose();
+        denseStorageDraw?.Dispose();
+        compactStorageDraw?.Dispose();
+        storageScan?.Dispose();
+        storageMerge?.Dispose();
+        globalMembership?.Dispose();
+        outerrealmThrottle?.Dispose();
+        Release(denseMinimum);
+        Release(compactMinimum);
+        Release(outerrealmReturns);
+        Release(outerrealmTime);
     }
 
     private sealed class OptionRow : IDisposable

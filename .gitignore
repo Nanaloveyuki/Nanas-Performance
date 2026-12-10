@@ -3,3 +3,6 @@
 /Source/obj/
 /tmp/
 __pycache__/
+
+/tests/**/bin/
+/tests/**/obj/

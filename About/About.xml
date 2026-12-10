@@ -23,5 +23,8 @@
     <li>brrainz.harmony</li>
     <li>Nanaloveyuki.IrisMenus</li>
   </loadAfter>
-  <description>Optional performance improvements for RimWorld mods.</description>
+  <incompatibleWith>
+    <li>Nanaloveyuki.SaveYourStorageAndTickEveryMinute</li>
+  </incompatibleWith>
+  <description>Optional performance improvements for RimWorld and its mods. The compact storage display can show one stack per crowded shelf tile to reduce drawing work. Use map search or a contents list to see other stored items.</description>
 </ModMetaData>

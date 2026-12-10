@@ -1,5 +1,8 @@
 using System;
+using HarmonyLib;
 using IrisMenus;
+using NanasPerformance.Outerrealm;
+using NanasPerformance.Storage;
 using Verse;
 
 namespace NanasPerformance;
@@ -32,6 +35,10 @@ public sealed class NanasPerformanceMod : Mod
     private bool ancotAddonRegenerationPatchUnavailable;
     private bool toddlersCarriedTickLoaded;
     private bool toddlersCarriedTickPatchUnavailable;
+    private bool legacyStorageLoaded;
+    private CoreStorageStatus storage;
+    private bool outerrealmLoaded;
+    private bool outerrealmUnavailable;
 
     public NanasPerformanceMod(ModContentPack content) : base(content)
     {
@@ -48,7 +55,8 @@ public sealed class NanasPerformanceMod : Mod
                 harConditionalAddonLoaded, harConditionalAddonPatchUnavailable,
                 facialAnimationLoaded, facialFramePatchUnavailable, facialThoughtMatchPatchUnavailable, facialAnimationInitPatchUnavailable,
                 ancotHarLoaded, ancotAddonRegenerationPatchUnavailable,
-                toddlersCarriedTickLoaded, toddlersCarriedTickPatchUnavailable)));
+                toddlersCarriedTickLoaded, toddlersCarriedTickPatchUnavailable,
+                legacyStorageLoaded, storage, outerrealmLoaded, outerrealmUnavailable)));
     }
 
     public override string SettingsCategory() => Content.Name;
@@ -114,7 +122,25 @@ public sealed class NanasPerformanceMod : Mod
             && ToddlersCarriedTickGate.HasPayloads(toddlersAddon, rimTalkToddlersExpansion);
         toddlersCarriedTickPatchUnavailable = toddlersCarriedTickLoaded && settings.ToddlersCarriedTickGate
             && !ToddlersCarriedTickGate.TryInstall(toddlersAddon, rimTalkToddlersExpansion);
+
+        legacyStorageLoaded = FindLoaded(CoreStorageOptimizations.LegacyPackageId) != null;
+        var outerrealm = FindLoaded(OuterrealmTechAdapter.PackageId);
+        outerrealmLoaded = outerrealm != null;
+        var harmony = new Harmony("Nanaloveyuki.NanasPerformance");
+        storage = CoreStorageOptimizations.Install(harmony, settings, legacyStorageLoaded);
+        if (legacyStorageLoaded)
+        {
+            Log.Message("[Nanas Performance] S.Y.S.T.E.M. is enabled and owns the overlapping storage optimizations.");
+            return;
+        }
+
+        outerrealmUnavailable = outerrealmLoaded && settings.OuterrealmLeaseThrottle
+            && !OuterrealmTechAdapter.TryInstall(harmony, outerrealm, settings);
     }
+
+    private static ModContentPack FindLoaded(string packageId)
+        => LoadedModManager.RunningModsListForReading.Find(mod =>
+            string.Equals(mod.PackageIdPlayerFacing, packageId, StringComparison.OrdinalIgnoreCase));
 }
 
 internal sealed class PerformanceSettings : ModSettings
@@ -133,6 +159,16 @@ internal sealed class PerformanceSettings : ModSettings
     internal bool FacialAnimationInitLookup;
     internal bool AncotAddonRegenerationLookup;
     internal bool ToddlersCarriedTickGate;
+    internal bool DenseStorageDraw;
+    internal bool CompactStorageDraw;
+    internal bool StorageSinglePass;
+    internal bool StorageMergeCandidates;
+    internal bool GlobalThingMembership;
+    internal bool OuterrealmLeaseThrottle;
+    internal int DenseStorageMinimumItems = 12;
+    internal int CompactStorageMinimumStacks = CompactStorageDisplay.DefaultMinimumStacks;
+    internal int OuterrealmReturnsPerTick = 8;
+    internal float OuterrealmMillisecondsPerTick = 0.5f;
 
     public override void ExposeData()
     {
@@ -150,6 +186,21 @@ internal sealed class PerformanceSettings : ModSettings
         Scribe_Values.Look(ref FacialAnimationInitLookup, "facialAnimationInitLookup", false);
         Scribe_Values.Look(ref AncotAddonRegenerationLookup, "ancotAddonRegenerationLookup", false);
         Scribe_Values.Look(ref ToddlersCarriedTickGate, "toddlersCarriedTickGate", false);
+        Scribe_Values.Look(ref DenseStorageDraw, "denseStorageDraw", false);
+        Scribe_Values.Look(ref CompactStorageDraw, "compactStorageDraw", false);
+        Scribe_Values.Look(ref StorageSinglePass, "storageSinglePass", false);
+        Scribe_Values.Look(ref StorageMergeCandidates, "storageMergeCandidates", false);
+        Scribe_Values.Look(ref GlobalThingMembership, "globalThingMembership", false);
+        Scribe_Values.Look(ref OuterrealmLeaseThrottle, "outerrealmLeaseThrottle", false);
+        Scribe_Values.Look(ref DenseStorageMinimumItems, "denseStorageMinimumItems", 12);
+        Scribe_Values.Look(ref CompactStorageMinimumStacks, "compactStorageMinimumStacks", CompactStorageDisplay.DefaultMinimumStacks);
+        Scribe_Values.Look(ref OuterrealmReturnsPerTick, "outerrealmReturnsPerTick", 8);
+        Scribe_Values.Look(ref OuterrealmMillisecondsPerTick, "outerrealmMillisecondsPerTick", 0.5f);
+        DenseStorageMinimumItems = Math.Clamp(DenseStorageMinimumItems, 6, 64);
+        CompactStorageMinimumStacks = Math.Clamp(CompactStorageMinimumStacks, 2, 64);
+        OuterrealmReturnsPerTick = Math.Clamp(OuterrealmReturnsPerTick, 1, 64);
+        OuterrealmMillisecondsPerTick = float.IsFinite(OuterrealmMillisecondsPerTick)
+            ? Math.Clamp(OuterrealmMillisecondsPerTick, 0.05f, 5f) : 0.5f;
     }
 }
 

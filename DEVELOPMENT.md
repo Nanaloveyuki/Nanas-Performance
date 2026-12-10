@@ -23,6 +23,27 @@ The build stages an installable mod in `artifacts/nanas_performance/`. It includ
 
 For runtime profiling, use the isolated RimCarbon14 setup with the exact load order and a repeatable save or scenario. Keep tracing scope and depth consistent, report absolute time as well as share, and separate cold spikes from recurring work. `-NoFileLog` avoids rotating the main game's startup log in headless 1.7 tests. A headless tick share is not an FPS measurement. Remove temporary builds, probes, and profiles once their results have been recorded.
 
+## Test the storage ports in RimCarbon14
+
+Use an isolated game and profile. Enable Harmony, IrisMenus, RimCarbon14, Nana's Performance and, for the lease test, Outerrealm Tech. Leave the old S.Y.S.T.E.M. mod disabled. Build the test-only probe against the same game and Harmony DLLs as the mod:
+
+```sh
+dotnet build tests/StorageRuntime/StorageRuntime.csproj -c Release \
+  -p:RimWorldDir="/path/to/RimWorld" -p:HarmonyAssemblyPath="/path/to/0Harmony.dll"
+```
+
+Create a test mod under the isolated game's `Mods` directory using the probe's `About/About.xml` and put its output DLL under `Assemblies/`. Enable the probe, turn on the five storage options in Nana's Performance, set the Outerrealm return limit to 1, and start from the main menu. Run the scenario with the 1.7-capable RimCarbon14 agent:
+
+```text
+RimCarbon14.Agent run tests/StorageRuntime/storage-enabled.json --profile <profile> --game-root <game>
+```
+
+The probe checks installed Harmony owners, native count and layout behavior, storage blockers, ordered merge candidates, the index after a same-size list replacement, and the real Outerrealm lease tick with controlled entries. It also repeats the core checks after a save/load. For a default or coexistence smoke test, use RimCarbon14 to call the probe's `CheckOwners` with `"off"` when all five settings are off or `"legacy"` when both mods are enabled. The probe does not belong in a published package. These are correctness checks, not TPS or FPS measurements.
+
+### Compact storage display
+
+Run StorageRuntime.CheckCompactStorage with only the compact display option enabled and a paused colony loaded. It checks patch ownership, one visible stack, search, representative stability and the return to the normal drawing path below the configured threshold. For timing, use the same crowded-shelf saves in three separate startups with all storage options off, only dense drawing enabled, and only compact drawing enabled. Warm the same viewport and compare actual section regenerations and overlay repaint time. The fixture should install its observational Harmony patches after Nana's startup checks.
+
 ## Historical records
 
 The [settings validation](docs/agents/archive/settings-validation.md), [first profiling round](docs/agents/archive/profiler-round-01.md), and [phase-one performance check](docs/agents/archive/phase1-carbon-gate.md) are archived snapshots, not current instructions.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Nana Storage Runtime Checks</name>
+  <author>Nanaloveyuki</author>
+  <packageId>nanaloveyuki.nanasstorage.runtimechecks</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+</ModMetaData>

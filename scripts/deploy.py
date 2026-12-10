@@ -69,7 +69,7 @@ def release_files():
         raise RuntimeError(f"Expected unconditional Common and 1.7 folders in {load_path}")
 
     files = {ABOUT: ROOT / ABOUT, Path("LoadFolders.xml"): load_path, Path("LICENSE"): ROOT / "LICENSE",
-             Path("1.7/Assemblies/NanasPerformance.dll"): ASSEMBLY}
+             Path("LICENSE-SYSTEM"): ROOT / "LICENSE-SYSTEM", Path("1.7/Assemblies/NanasPerformance.dll"): ASSEMBLY}
     for name in ("Preview.png", "ModIcon.png"):
         relative = Path("About") / name
         source = ROOT / relative

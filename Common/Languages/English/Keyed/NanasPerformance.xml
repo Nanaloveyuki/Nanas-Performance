@@ -2,7 +2,6 @@
 <LanguageData>
   <NanasPerformance_PerformanceOptions>Performance options</NanasPerformance_PerformanceOptions>
   <NanasPerformance_WolfeinRace>Wolfein Race</NanasPerformance_WolfeinRace>
-  <NanasPerformance_NoAvailableOptions>There are no performance options for the currently enabled mods.</NanasPerformance_NoAvailableOptions>
   <NanasPerformance_WolfeinCorpseFaceLookup>Only check corpses</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>When Wolfein Race updates corpse faces, it checks just the corpses on the map instead of scanning all objects.</NanasPerformance_WolfeinCorpseFaceLookupDetails>
   <NanasPerformance_MiliraRace>Milira Race</NanasPerformance_MiliraRace>
@@ -41,4 +40,24 @@
   <NanasPerformance_ToddlersCarriedTickGateDetails>When no one is being held, skip the checks for sleep effects while carried. Characters being held still show sleep effects as usual.</NanasPerformance_ToddlersCarriedTickGateDetails>
   <NanasPerformance_RestartRequired>Restart the game to apply changes.</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>This optimization could not be applied on startup. Changing this option requires a restart.</NanasPerformance_PatchUnavailable>
+  <NanasPerformance_CoreStorage>Core game — storage and map objects</NanasPerformance_CoreStorage>
+  <NanasPerformance_DenseStorageDraw>Faster drawing for crowded storage</NanasPerformance_DenseStorageDraw>
+  <NanasPerformance_DenseStorageDrawDetails>When many stacks share one tile, reuse their count and drawing positions instead of scanning the tile for each stack.</NanasPerformance_DenseStorageDrawDetails>
+  <NanasPerformance_CompactStorageDraw>Show one stack in crowded storage</NanasPerformance_CompactStorageDraw>
+  <NanasPerformance_CompactStorageDrawDetails>Crowded shelf tiles that use the game’s standard drawing show one stack to reduce drawing work. Other items are stored and hauled as usual, but you can no longer see everything on the shelf from the map. Use map search or a storage container’s contents list, where available, to find specific items.</NanasPerformance_CompactStorageDrawDetails>
+  <NanasPerformance_CompactStorageMinimumStacks>Show one stack at {0} stacks per tile</NanasPerformance_CompactStorageMinimumStacks>
+  <NanasPerformance_CompactStorageStackCount>{0} stacks</NanasPerformance_CompactStorageStackCount>
+  <NanasPerformance_StorageScan>Check storage space in one pass</NanasPerformance_StorageScan>
+  <NanasPerformance_StorageScanDetails>When a crowded tile is checked as a hauling destination, count stacks while checking for blockers and room to merge.</NanasPerformance_StorageScanDetails>
+  <NanasPerformance_DenseStorageMinimumItems>Crowded-tile threshold — {0}</NanasPerformance_DenseStorageMinimumItems>
+  <NanasPerformance_StorageMerge>Find stacks to merge faster</NanasPerformance_StorageMerge>
+  <NanasPerformance_StorageMergeDetails>When haulers look for stacks to merge in one storage group, they start with stacks of the same item and material.</NanasPerformance_StorageMergeDetails>
+  <NanasPerformance_GlobalThingMembership>Find objects in the map list faster</NanasPerformance_GlobalThingMembership>
+  <NanasPerformance_GlobalThingMembershipDetails>When the game checks whether an object is in a large map-wide list, it can look up the object directly.</NanasPerformance_GlobalThingMembershipDetails>
+  <NanasPerformance_Outerrealm>Outerrealm Tech</NanasPerformance_Outerrealm>
+  <NanasPerformance_OuterrealmThrottle>Spread item returns over time</NanasPerformance_OuterrealmThrottle>
+  <NanasPerformance_OuterrealmThrottleDetails>When many unique items are due to return to their home vaults at once, spread the returns over several ticks.</NanasPerformance_OuterrealmThrottleDetails>
+  <NanasPerformance_OuterrealmReturnsPerTick>Return attempts per tick — {0}</NanasPerformance_OuterrealmReturnsPerTick>
+  <NanasPerformance_OuterrealmMillisecondsPerTick>Time for returns per tick — {0} ms</NanasPerformance_OuterrealmMillisecondsPerTick>
+  <NanasPerformance_LegacyStorageActive>S.Y.S.T.E.M. handles the overlapping storage optimizations. Disable it and restart to manage those options here.</NanasPerformance_LegacyStorageActive>
 </LanguageData>

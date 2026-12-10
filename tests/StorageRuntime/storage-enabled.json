@@ -1,0 +1,15 @@
+{
+  "name": "Nana storage – enabled",
+  "steps": [
+    { "id": "start", "tool": "process_start", "arguments": { "timeoutMs": 150000 } },
+    { "id": "colony", "tool": "game_new_test", "timeoutMs": 180000 },
+    { "id": "core-method", "tool": "objects_members", "arguments": { "type": "NanasPerformance.StorageRuntime.StorageChecks", "search": "CheckCore" } },
+    { "id": "core", "tool": "objects_invoke", "arguments": { "methodId": { "$ref": "core-method.result.data.items[0].methodId" } }, "assert": [{ "path": "result.data.result", "equals": "ok" }] },
+    { "id": "outerrealm-method", "tool": "objects_members", "arguments": { "type": "NanasPerformance.StorageRuntime.StorageChecks", "search": "CheckOuterrealm" } },
+    { "id": "outerrealm", "tool": "objects_invoke", "arguments": { "methodId": { "$ref": "outerrealm-method.result.data.items[0].methodId" } }, "assert": [{ "path": "result.data.result", "equals": "ok" }] },
+    { "id": "step", "tool": "game_step", "arguments": { "ticks": 20 }, "assert": [{ "path": "result.data.delta", "equals": 20 }] },
+    { "id": "save", "tool": "game_save", "arguments": { "name": "nana-storage-fixture" } },
+    { "id": "reload", "tool": "game_load", "arguments": { "name": "nana-storage-fixture" }, "timeoutMs": 180000, "assert": [{ "path": "result.data.status.paused", "equals": true }] },
+    { "id": "core-after-load", "tool": "objects_invoke", "arguments": { "methodId": { "$ref": "core-method.result.data.items[0].methodId" } }, "assert": [{ "path": "result.data.result", "equals": "ok" }] }
+  ]
+}

@@ -2,7 +2,6 @@
 <LanguageData>
   <NanasPerformance_PerformanceOptions>性能选项</NanasPerformance_PerformanceOptions>
   <NanasPerformance_WolfeinRace>沃芬族</NanasPerformance_WolfeinRace>
-  <NanasPerformance_NoAvailableOptions>当前启用的模组没有可用的性能选项。</NanasPerformance_NoAvailableOptions>
   <NanasPerformance_WolfeinCorpseFaceLookup>只检查尸体</NanasPerformance_WolfeinCorpseFaceLookup>
   <NanasPerformance_WolfeinCorpseFaceLookupDetails>沃芬族更新尸体表情时，只检查地图上的尸体。</NanasPerformance_WolfeinCorpseFaceLookupDetails>
   <NanasPerformance_MiliraRace>米莉拉</NanasPerformance_MiliraRace>
@@ -41,4 +40,24 @@
   <NanasPerformance_ToddlersCarriedTickGateDetails>没有角色被抱着时，跳过怀抱睡眠特效的检查。被抱着的角色仍会照常显示睡眠特效。</NanasPerformance_ToddlersCarriedTickGateDetails>
   <NanasPerformance_RestartRequired>重启游戏后应用更改。</NanasPerformance_RestartRequired>
   <NanasPerformance_PatchUnavailable>本次启动未能应用这项优化。更改开关后需要重启游戏。</NanasPerformance_PatchUnavailable>
+  <NanasPerformance_CoreStorage>原版储存与地图物品</NanasPerformance_CoreStorage>
+  <NanasPerformance_DenseStorageDraw>加快高密度储存的绘制</NanasPerformance_DenseStorageDraw>
+  <NanasPerformance_DenseStorageDrawDetails>同一格堆放大量物品时，复用该格的堆数和摆放位置，绘制每堆物品时不用重新数一遍。</NanasPerformance_DenseStorageDrawDetails>
+  <NanasPerformance_CompactStorageDraw>高密度储存只显示一堆</NanasPerformance_CompactStorageDraw>
+  <NanasPerformance_CompactStorageDrawDetails>使用原版绘制的货架格达到设定堆数后，只显示一堆物品，减轻绘制开销。其他物品照常存放和搬运，但无法从地图外观判断这格存了哪些物品。可以用地图搜索找物品，或在提供物品清单的仓库里查看。</NanasPerformance_CompactStorageDrawDetails>
+  <NanasPerformance_CompactStorageMinimumStacks>每格至少 {0} 堆时简化显示</NanasPerformance_CompactStorageMinimumStacks>
+  <NanasPerformance_CompactStorageStackCount>共 {0} 堆</NanasPerformance_CompactStorageStackCount>
+  <NanasPerformance_StorageScan>加快储存格的空间检查</NanasPerformance_StorageScan>
+  <NanasPerformance_StorageScanDetails>搬运工判断物品能否放进拥挤的储存格时，检查阻挡和可合并的物品堆，并在同一轮数清堆数。</NanasPerformance_StorageScanDetails>
+  <NanasPerformance_DenseStorageMinimumItems>高密度储存的数量门槛为 {0}</NanasPerformance_DenseStorageMinimumItems>
+  <NanasPerformance_StorageMerge>更快找到可合并的物品堆</NanasPerformance_StorageMerge>
+  <NanasPerformance_StorageMergeDetails>搬运工在同一储存组寻找可合并的物品堆时，只从同种、同材质的物品堆里查找。</NanasPerformance_StorageMergeDetails>
+  <NanasPerformance_GlobalThingMembership>加快全局物品清单查询</NanasPerformance_GlobalThingMembership>
+  <NanasPerformance_GlobalThingMembershipDetails>游戏检查某件物品是否已登记在大型地图清单中时，可以直接查找该物品。</NanasPerformance_GlobalThingMembershipDetails>
+  <NanasPerformance_Outerrealm>超维科技</NanasPerformance_Outerrealm>
+  <NanasPerformance_OuterrealmThrottle>分批让物品归仓</NanasPerformance_OuterrealmThrottle>
+  <NanasPerformance_OuterrealmThrottleDetails>许多独一物品同时结束临时借调时，分批让它们回到归属仓，减轻同一刻的卡顿。</NanasPerformance_OuterrealmThrottleDetails>
+  <NanasPerformance_OuterrealmReturnsPerTick>每刻最多尝试归仓 {0} 件</NanasPerformance_OuterrealmReturnsPerTick>
+  <NanasPerformance_OuterrealmMillisecondsPerTick>每刻留给归仓的时间为 {0} 毫秒</NanasPerformance_OuterrealmMillisecondsPerTick>
+  <NanasPerformance_LegacyStorageActive>S.Y.S.T.E.M. 已启用，重叠的储存优化由它接管。停用它并重启游戏后，可在这里调整这些选项。</NanasPerformance_LegacyStorageActive>
 </LanguageData>
